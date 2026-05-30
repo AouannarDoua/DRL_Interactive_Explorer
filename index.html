@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DRL Interactive Explorer</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+/* ====================================================================
+   DRL INTERACTIVE EXPLORER — Feuille de style globale
+   Dark theme : bg #0d0f14 / surfaces #161a22
+   Accents : bleu #4f8ef7 / vert #34d399 / violet #a78bfa / amber #fbbf24
+   ==================================================================== */
+:root{
+  --bg:#0d0f14; --surface:#161a22; --surface2:#1c2230; --line:#2a3142;
+  --blue:#4f8ef7; --green:#34d399; --violet:#a78bfa; --amber:#fbbf24;
+  --red:#f87171; --text:#e6e9ef; --muted:#8b93a7;
+  --mono:'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --sans:'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.55;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+.mono{font-family:var(--mono)}
+ 
+/* ---------- Barre d'onglets fixe ---------- */
+header{position:sticky;top:0;z-index:100;background:rgba(13,15,20,.9);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;padding:10px 16px 0}
+.brand .dot{width:11px;height:11px;border-radius:50%;
+  background:linear-gradient(135deg,var(--blue),var(--violet));box-shadow:0 0 12px var(--blue)}
+.brand b{font-size:14px;letter-spacing:.5px}
+.brand span{color:var(--muted);font-size:11px;margin-left:auto;font-family:var(--mono)}
+nav{display:flex;gap:4px;padding:8px 12px;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+.tab-btn{background:transparent;border:1px solid transparent;color:var(--muted);
+  font-family:var(--sans);font-size:13px;font-weight:600;padding:8px 14px;border-radius:9px;
+  cursor:pointer;white-space:nowrap;transition:.18s;display:flex;align-items:center;gap:7px}
+.tab-btn:hover{color:var(--text);background:var(--surface)}
+.tab-btn.active{color:#fff;background:var(--surface2);border-color:var(--line)}
+.tab-btn .ic{width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.tab-btn.active .ic{background:var(--blue);box-shadow:0 0 8px var(--blue)}
+ 
+/* ---------- Layout sections ---------- */
+main{max-width:1180px;margin:0 auto;padding:26px 16px 80px}
+.section{display:none;animation:fade .4s ease}
+.section.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h1{font-size:clamp(28px,5vw,46px);font-weight:800;letter-spacing:-1px;line-height:1.05}
+h2{font-size:22px;font-weight:700;margin:34px 0 14px;display:flex;align-items:center;gap:10px}
+h2::before{content:"";width:4px;height:20px;border-radius:3px;background:var(--blue)}
+h3{font-size:16px;font-weight:700;margin-bottom:8px}
+p{color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px}
+.grid{display:grid;gap:16px}
+.tag{display:inline-block;font-family:var(--mono);font-size:10px;font-weight:700;
+  padding:3px 9px;border-radius:20px;text-transform:uppercase;letter-spacing:.8px}
+.t-blue{background:rgba(79,142,247,.16);color:var(--blue)}
+.t-green{background:rgba(52,211,153,.16);color:var(--green)}
+.t-violet{background:rgba(167,139,250,.16);color:var(--violet)}
+.t-amber{background:rgba(251,191,36,.16);color:var(--amber)}
+.btn{background:var(--surface2);border:1px solid var(--line);color:var(--text);
+  font-family:var(--sans);font-weight:600;font-size:13px;padding:9px 16px;border-radius:9px;
+  cursor:pointer;transition:.15s}
+.btn:hover{border-color:var(--blue);color:#fff}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#06101f}
+.btn.primary:hover{filter:brightness(1.1)}
+.btn.green{background:var(--green);border-color:var(--green);color:#062012}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+.stat{background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:10px 14px}
+.stat .lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+.stat .val{font-family:var(--mono);font-size:20px;font-weight:700;margin-top:2px}
+canvas{display:block;max-width:100%}
+.help{font-size:13px;color:var(--muted);margin-top:6px}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.6px;font-weight:700}
+td{color:var(--text)}
+tr:hover td{background:var(--surface2)}
+ 
+/* ---------- Onglet 1 : Accueil ---------- */
+.hero{text-align:center;padding:30px 0 10px}
+.hero .sub{color:var(--muted);font-size:16px;margin-top:12px;font-family:var(--mono)}
+.fam-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:24px}
+.fam{cursor:pointer;transition:.2s;position:relative;overflow:hidden}
+.fam:hover{transform:translateY(-4px);border-color:var(--blue)}
+.fam::after{content:"→ explorer";position:absolute;bottom:14px;right:16px;font-size:11px;
+  color:var(--muted);font-family:var(--mono);opacity:0;transition:.2s}
+.fam:hover::after{opacity:1}
+.fam h3{margin:12px 0 6px;font-size:18px}
+ 
+/* MDP diagram */
+.mdp{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;
+  padding:24px 10px}
+.mdp-node{background:var(--surface2);border:1px solid var(--line);border-radius:12px;
+  padding:14px 18px;text-align:center;min-width:96px;position:relative}
+.mdp-node .nm{font-weight:700;font-size:14px}
+.mdp-node .ds{font-size:10px;color:var(--muted);margin-top:2px}
+.mdp-node.n-blue{border-color:var(--blue)}.mdp-node.n-green{border-color:var(--green)}
+.mdp-node.n-violet{border-color:var(--violet)}.mdp-node.n-amber{border-color:var(--amber)}
+.mdp-arrow{font-family:var(--mono);color:var(--blue);font-size:22px;animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:.35;transform:translateX(0)}50%{opacity:1;transform:translateX(3px)}}
+.mdp-loop{text-align:center;color:var(--violet);font-size:12px;font-family:var(--mono);
+  width:100%;margin-top:10px}
+ 
+/* gauges */
+.gauge-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:6px}
+.gauge{text-align:center}
+.gauge .ring{position:relative;width:100px;height:100px;margin:0 auto 8px}
+.bar-meter{height:8px;background:var(--surface2);border-radius:6px;overflow:hidden;margin:6px 0}
+.bar-meter i{display:block;height:100%;border-radius:6px;transition:width 1s ease}
+ 
+/* ---------- Snake / panneaux ---------- */
+.lab{display:grid;grid-template-columns:minmax(0,420px) 1fr;gap:20px;align-items:start}
+@media(max-width:820px){.lab{grid-template-columns:1fr}}
+.qbar{margin:7px 0}
+.qbar .top{display:flex;justify-content:space-between;font-size:12px;font-family:var(--mono)}
+.qbar .track{height:14px;background:var(--surface2);border-radius:7px;overflow:hidden;margin-top:3px}
+.qbar .fill{height:100%;border-radius:7px;transition:width .15s linear}
+.eps-track{height:10px;background:var(--surface2);border-radius:6px;overflow:hidden}
+.eps-track i{display:block;height:100%;background:linear-gradient(90deg,var(--amber),var(--red));
+  border-radius:6px;transition:width .3s}
+ 
+/* accordéon */
+.acc{border:1px solid var(--line);border-radius:11px;overflow:hidden;margin-top:8px}
+.acc-item+.acc-item{border-top:1px solid var(--line)}
+.acc-head{padding:13px 16px;cursor:pointer;display:flex;gap:12px;align-items:center;
+  font-weight:600;font-size:14px;user-select:none}
+.acc-head .num{font-family:var(--mono);color:var(--blue);font-size:12px;
+  background:var(--surface2);border-radius:6px;padding:2px 8px}
+.acc-head:hover{background:var(--surface2)}
+.acc-body{max-height:0;overflow:hidden;transition:max-height .3s ease;padding:0 16px}
+.acc-body p{padding:0 0 14px}
+.acc-item.open .acc-body{max-height:240px}
+.acc-item.open .acc-head .num{background:var(--blue);color:#06101f}
+ 
+/* race grids */
+.race-wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:720px){.race-wrap{grid-template-columns:1fr}}
+.race-cell{text-align:center}
+.race-cell h3{font-size:14px;margin-bottom:6px}
+ 
+/* PPO */
+.ppo-steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.ppo-step{background:var(--surface2);border:1px solid var(--line);border-radius:10px;
+  padding:11px 12px;font-size:12px;transition:.25s;opacity:.45}
+.ppo-step.on{opacity:1;border-color:var(--green);box-shadow:0 0 0 1px var(--green) inset}
+.ppo-step .n{font-family:var(--mono);color:var(--green);font-weight:700;font-size:11px}
+.slider-row{display:flex;align-items:center;gap:12px;margin:10px 0}
+.slider-row label{font-size:13px;min-width:120px;font-family:var(--mono)}
+input[type=range]{flex:1;accent-color:var(--blue);height:4px}
+.formula{font-family:var(--mono);font-size:15px;background:var(--surface2);
+  border:1px solid var(--line);border-radius:11px;padding:18px;text-align:center;line-height:2.1;
+  flex-wrap:wrap}
+.term{cursor:pointer;padding:3px 6px;border-radius:6px;transition:.15s;border:1px solid transparent}
+.term:hover{background:var(--surface)}
+.term.sel{background:var(--blue);color:#06101f;border-color:var(--blue)}
+ 
+/* Replay buffer */
+.buf{display:flex;gap:5px;flex-wrap:wrap;min-height:46px;padding:10px;background:var(--surface2);
+  border-radius:10px;border:1px solid var(--line)}
+.buf-cell{width:40px;height:30px;border-radius:6px;background:var(--bg);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:10px;
+  color:var(--muted);transition:.25s}
+.buf-cell.new{animation:popin .4s ease;border-color:var(--green);color:var(--green)}
+.buf-cell.sampled{background:var(--blue);color:#06101f;border-color:var(--blue);transform:scale(1.12)}
+@keyframes popin{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
+.flow-box{background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:13px;
+  text-align:center;font-size:12px;transition:.2s}
+.flow-box.active{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber) inset}
+.flow-box .t{font-weight:700;font-size:13px;margin-bottom:3px}
+.flow-box .v{font-family:var(--mono);color:var(--blue);font-size:13px}
+ 
+/* decision tree */
+.tree{margin-top:10px}
+.tree-q{font-weight:700;font-size:15px;margin-bottom:12px}
+.tree-opts{display:flex;gap:10px;flex-wrap:wrap}
+.tree-res{margin-top:14px;padding:16px;border-radius:12px;background:var(--surface2);
+  border:1px solid var(--green);display:none}
+.tree-res.show{display:block;animation:fade .3s}
+ 
+.keys{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.key-card{border-radius:14px;padding:18px;border:1px solid}
+.k-blue{background:rgba(79,142,247,.08);border-color:rgba(79,142,247,.4)}
+.k-green{background:rgba(52,211,153,.08);border-color:rgba(52,211,153,.4)}
+.k-violet{background:rgba(167,139,250,.08);border-color:rgba(167,139,250,.4)}
+.k-amber{background:rgba(251,191,36,.08);border-color:rgba(251,191,36,.4)}
+.key-card ul{list-style:none;font-size:13px;color:var(--muted)}
+.key-card li{padding:3px 0 3px 16px;position:relative}
+.key-card li::before{content:"▸";position:absolute;left:0;color:var(--blue)}
+.scroll-x{overflow-x:auto}
+
+/* ---------- Sections de cours théoriques ---------- */
+.course{background:#1a1f2e;border-left:4px solid var(--blue);border-radius:12px;
+  padding:22px 24px;margin:20px 0}
+.course.c-blue{border-left-color:var(--blue)}
+.course.c-violet{border-left-color:var(--violet)}
+.course.c-green{border-left-color:var(--green)}
+.course.c-amber{border-left-color:var(--amber)}
+.course h3{font-size:17px;margin-bottom:12px;display:flex;align-items:center;gap:9px;color:#fff}
+.course h4{font-size:14px;margin:16px 0 6px;color:var(--text);font-weight:700}
+.course p{color:var(--muted);margin-bottom:10px;font-size:14px}
+.course ul{list-style:none;margin:8px 0 12px}
+.course li{padding:5px 0 5px 20px;position:relative;color:var(--muted);font-size:14px}
+.course li::before{content:"▸";position:absolute;left:0;color:var(--blue);font-weight:700}
+.course.c-violet li::before{color:var(--violet)}
+.course.c-green li::before{color:var(--green)}
+.course.c-amber li::before{color:var(--amber)}
+.course li b{color:var(--text)}
+.fx{font-family:var(--mono);background:#0d0f14;border:1px solid var(--line);
+  border-radius:9px;padding:14px 16px;margin:12px 0;font-size:14px;color:var(--text);
+  overflow-x:auto;line-height:1.9}
+.fx .hl{color:var(--blue)}
+.fx .hl-v{color:var(--violet)}
+.fx .hl-g{color:var(--green)}
+.fx .hl-a{color:var(--amber)}
+.fx .cm{color:var(--muted);font-size:12px}
+.schema{font-family:var(--mono);background:#0d0f14;border:1px solid var(--line);
+  border-radius:9px;padding:16px;margin:12px 0;font-size:13px;color:var(--text);
+  text-align:center;overflow-x:auto;line-height:2.2}
+.schema .ar{color:var(--blue);margin:0 8px;font-weight:700}
+.schema .bx{background:var(--surface2);border:1px solid var(--line);border-radius:7px;
+  padding:5px 11px;display:inline-block;margin:3px 0}
+.warn{background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.45);
+  border-radius:9px;padding:12px 15px;margin:12px 0;font-size:13.5px;color:#fde68a}
+.warn b{color:var(--amber)}
+.course table{margin-top:12px}
+.course table b{color:var(--text)}
+/* grille de cartes pédagogiques */
+.edu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;margin-top:8px}
+.edu-card{background:#1a1f2e;border-left:4px solid var(--line);border-radius:12px;padding:18px 20px}
+.edu-card.e-blue{border-left-color:var(--blue)}
+.edu-card.e-violet{border-left-color:var(--violet)}
+.edu-card.e-green{border-left-color:var(--green)}
+.edu-card.e-amber{border-left-color:var(--amber)}
+.edu-card.e-red{border-left-color:var(--red)}
+.edu-card h3{font-size:16px;margin-bottom:4px}
+.edu-card .fam-lbl{font-family:var(--mono);font-size:11px;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px;display:block}
+.edu-card ul{list-style:none}
+.edu-card li{padding:4px 0 4px 18px;position:relative;font-size:13.5px;color:var(--muted)}
+.edu-card li::before{content:"›";position:absolute;left:0;color:var(--muted);font-weight:700}
+.edu-card li b{color:var(--text)}
+.roadmap{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.rm-item{display:grid;grid-template-columns:120px 1fr;gap:14px;background:#1a1f2e;
+  border-left:4px solid var(--blue);border-radius:11px;padding:14px 18px;align-items:center}
+@media(max-width:640px){.rm-item{grid-template-columns:1fr;gap:4px}}
+.rm-item.r-violet{border-left-color:var(--violet)}.rm-item.r-green{border-left-color:var(--green)}
+.rm-item.r-amber{border-left-color:var(--amber)}.rm-item.r-red{border-left-color:var(--red)}
+.rm-item .nm{font-weight:800;font-size:16px;color:#fff}
+.rm-item .ph{font-size:13px;color:var(--muted)}
+.rm-item .ph b{color:var(--text)}
+.rm-item .ph .imp{color:var(--green)}.rm-item .ph .lim{color:var(--amber)}
+</style>
+</head>
+<body>
+ 
+<!-- ===================== BARRE D'ONGLETS ===================== -->
+<header>
+  <div class="brand">
+    <span class="dot"></span><b>DRL Interactive Explorer</b>
+    <span>Deep RL · v1.0</span>
+  </div>
+  <nav id="nav">
+    <button class="tab-btn active" data-tab="home"><span class="ic"></span>Accueil</button>
+    <button class="tab-btn" data-tab="snake"><span class="ic"></span>Snake DQN</button>
+    <button class="tab-btn" data-tab="race"><span class="ic"></span>Race 3 Agents</button>
+    <button class="tab-btn" data-tab="ppo"><span class="ic"></span>PPO Clipping</button>
+    <button class="tab-btn" data-tab="replay"><span class="ic"></span>Replay Buffer</button>
+    <button class="tab-btn" data-tab="compare"><span class="ic"></span>Comparatif</button>
+  </nav>
+</header>
+ 
+<main>
+ 
+<!-- ============================================================ -->
+<!-- ONGLET 1 — ACCUEIL                                           -->
+<!-- ============================================================ -->
+<section class="section active" id="home">
+  <div class="hero">
+    <h1>DRL Interactive Explorer</h1>
+    <div class="sub">Deep Reinforcement Learning — DQN · PPO · Actor-Critic</div>
+    <p style="max-width:620px;margin:16px auto 0">Un cours interactif : du RL classique au Deep RL.
+      Pourquoi des réseaux de neurones, comment fonctionne DQN, et comment les méthodes
+      policy-based et actor-critic comme PPO stabilisent l'apprentissage.</p>
+  </div>
+  
+  <div style="background:#161a22;border-left:4px solid #4f8ef7;
+  border-radius:12px;padding:24px;margin:32px 0;">
+    <h2 style="color:#ffffff;font-size:18px;font-weight:600;
+    margin:0 0 16px 0;">📽️ Présentation — Extrait de cours</h2>
+    <div style="background:#0d0f14;border-radius:8px;overflow:hidden;">
+      <video src="cours_drl.mp4" controls width="100%"
+      style="display:block;border-radius:8px;">
+        <p style="color:#94a3b8;padding:24px;text-align:center;margin:0;">
+          Vidéo non disponible — placez le fichier
+          <code style="color:#4f8ef7;">cours_drl.mp4</code>
+          dans le même dossier que index.html
+        </p>
+      </video>
+    </div>
+  </div>
+ 
+  <div class="grid fam-grid">
+    <div class="card fam" data-go="snake">
+      <span class="tag t-blue">Value-based</span>
+      <h3>DQN — Deep Q-Network</h3>
+      <p>Un réseau approxime Q(s,a). L'agent choisit argmax Q. Replay buffer + target network
+         stabilisent l'apprentissage. Actions discrètes.</p>
+    </div>
+    <div class="card fam" data-go="ppo">
+      <span class="tag t-violet">Policy-based</span>
+      <h3>Policy Gradient & PPO</h3>
+      <p>Le réseau apprend directement π(a|s), une distribution sur les actions. PPO ajoute le
+         clipping pour éviter les mises à jour trop brutales.</p>
+    </div>
+    <div class="card fam" data-go="race">
+      <span class="tag t-green">Actor-Critic</span>
+      <h3>Actor-Critic — A2C/PPO</h3>
+      <p>Acteur = politique (choisit l'action), Critique = valeur (juge l'action). L'avantage
+         A = Q − V réduit la variance et guide la mise à jour.</p>
+    </div>
+  </div>
+  
+  <h2>Pourquoi le Deep RL ?</h2>
+  <div class="course c-blue">
+    <h3>📚 La malédiction de la dimension</h3>
+    <p>Le RL classique stocke chaque valeur dans une <b>Q-table</b> : un tableau géant
+       indexant tous les couples (état, action). Sa taille croît avec le nombre d'états
+       multiplié par le nombre d'actions — ce qui devient vite ingérable.</p>
+    <ul>
+      <li><b>Q-table</b> : coût mémoire en <b>O(|S|×|A|)</b> — il faut une case par couple.</li>
+      <li><b>Réseau de neurones</b> : coût en <b>O(θ)</b>, fixé par le nombre de paramètres,
+          indépendant du nombre d'états. Le réseau <i>généralise</i> entre états voisins.</li>
+    </ul>
+    <h4>Exemple concret</h4>
+    <ul>
+      <li><b>Taxi-v3</b> : 500 états discrets → une Q-table de 500×6 cases tient sans problème.</li>
+      <li><b>Atari (pixels)</b> : un écran ~ 256<sup>100&nbsp;000</sup> configurations possibles →
+          aucune table imaginable ne peut les stocker. Seul un réseau qui approxime Q(s,a)
+          rend la tâche faisable.</li>
+    </ul>
+  </div>
+
+  <div class="course c-blue">
+    <h3>💡 Q-Table vs Réseau de neurones</h3>
+    <table>
+      <thead><tr><th>Critère</th><th>Q-Table (RL classique)</th><th>Réseau de neurones (Deep RL)</th></tr></thead>
+      <tbody>
+        <tr><td><b>Représentation</b></td><td>Tableau explicite Q(s,a)</td><td>Fonction paramétrée Q(s,a;θ)</td></tr>
+        <tr><td><b>Coût mémoire</b></td><td>O(|S|×|A|)</td><td>O(θ) — nombre de poids fixe</td></tr>
+        <tr><td><b>Grands espaces d'états</b></td><td>Impossible (explosion)</td><td>Adapté (généralisation)</td></tr>
+        <tr><td><b>États continus</b></td><td>Nécessite une discrétisation</td><td>Traités directement</td></tr>
+        <tr><td><b>Généralisation</b></td><td>Aucune (chaque case isolée)</td><td>Forte (états proches → valeurs proches)</td></tr>
+        <tr><td><b>Convergence</b></td><td>Garantie (sous conditions)</td><td>Approximative, demande replay + target</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="course c-violet">
+    <h3>⚡ Le retour cumulé actualisé Gₜ</h3>
+    <p>L'agent ne maximise pas la récompense immédiate, mais la <b>somme des récompenses futures</b>,
+       pondérée par un facteur d'actualisation γ.</p>
+    <div class="fx">
+      Gₜ = rₜ + <span class="hl-v">γ</span>·rₜ₊₁ + <span class="hl-v">γ²</span>·rₜ₊₂ + <span class="hl-v">γ³</span>·rₜ₊₃ + … = ∑<sub>k≥0</sub> <span class="hl-v">γ</span><sup>k</sup>·rₜ₊ₖ
+    </div>
+    <h4>Rôle de γ (gamma), avec 0 ≤ γ &lt; 1</h4>
+    <ul>
+      <li><b>γ proche de 0</b> : agent <i>myope</i>, ne regarde que la récompense immédiate.</li>
+      <li><b>γ proche de 1</b> : agent <i>prévoyant</i>, valorise fortement les récompenses lointaines.</li>
+      <li>γ garantit aussi la <b>convergence</b> de la série : les termes lointains deviennent
+          négligeables, la somme reste finie.</li>
+    </ul>
+  </div>
+ 
+  <h2>Le cycle de décision (MDP)</h2>
+  <div class="card">
+    <div class="mdp">
+      <div class="mdp-node n-amber"><div class="nm">État s</div><div class="ds">observation</div></div>
+      <span class="mdp-arrow">→</span>
+      <div class="mdp-node n-blue"><div class="nm">Agent</div><div class="ds">politique π</div></div>
+      <span class="mdp-arrow">→</span>
+      <div class="mdp-node n-violet"><div class="nm">Action a</div><div class="ds">décision</div></div>
+      <span class="mdp-arrow">→</span>
+      <div class="mdp-node n-green"><div class="nm">Environnement</div><div class="ds">r, s'</div></div>
+      <div class="mdp-loop">↺ récompense r + nouvel état s' renvoyés à l'agent (boucle) — Gₜ = rₜ + γrₜ₊₁ + γ²rₜ₊₂ + …</div>
+    </div>
+    <p class="help">MDP = ⟨ S, A, P, R, γ ⟩. L'agent cherche une politique optimale qui maximise la
+      récompense cumulée actualisée par γ.</p>
+  </div>
+ 
+  <h2>Profil comparatif des 3 familles</h2>
+  <div class="card">
+    <div class="gauge-row" id="famGauges"></div>
+    <p class="help">Estimations qualitatives sur 3 critères. Value-based brille en stabilité sur le
+      discret ; policy-based gère le continu ; actor-critic offre le meilleur compromis.</p>
+  </div>
+</section>
+ 
+<!-- ============================================================ -->
+<!-- ONGLET 2 — SNAKE DQN                                         -->
+<!-- ============================================================ -->
+<section class="section" id="snake">
+  <h1 style="font-size:30px">Snake DQN — simulation live</h1>
+  <p>Un agent DQN simulé joue au Snake avec une stratégie ε-greedy : il explore beaucoup au début
+     (ε≈1), puis exploite les actions à forte Q-value (ε→0.01).</p>
+ 
+  <div class="lab" style="margin-top:18px">
+    <div class="card" style="padding:14px">
+      <canvas id="snakeCv" width="400" height="400"
+        style="background:#0a0c11;border-radius:10px;width:100%;border:1px solid var(--line)"></canvas>
+      <div class="controls" style="margin-bottom:0">
+        <button class="btn primary" id="snStart">▶ Démarrer</button>
+        <button class="btn" id="snPause">⏸ Pause</button>
+        <button class="btn" id="snReset">↺ Reset</button>
+        <button class="btn" id="snSpeed">Vitesse ×1</button>
+      </div>
+    </div>
+ 
+    <div>
+      <div class="card">
+        <h3>Q-values (sortie réseau)</h3>
+        <div id="qbars"></div>
+        <p class="help" id="qpick">Action choisie : —</p>
+      </div>
+ 
+      <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:14px">
+        <div class="stat"><div class="lbl">Épisode</div><div class="val" id="snEp">0</div></div>
+        <div class="stat"><div class="lbl">Score</div><div class="val" id="snScore">0</div></div>
+      </div>
+ 
+      <div class="card" style="margin-top:14px">
+        <div class="qbar"><div class="top"><span>Epsilon ε (exploration)</span>
+          <span id="epsVal" class="mono">1.000</span></div>
+          <div class="eps-track"><i id="epsBar" style="width:100%"></i></div></div>
+        <h3 style="margin-top:14px;font-size:13px">Historique des scores</h3>
+        <canvas id="spark" width="320" height="60" style="width:100%"></canvas>
+      </div>
+    </div>
+  </div>
+ 
+  <h2>Workflow DQN — étape par étape</h2>
+  <div class="acc" id="dqnAcc"></div>
+  
+  <h2>Comprendre DQN en profondeur</h2>
+
+  <div class="course c-blue">
+    <h3>📚 Section A — Qu'est-ce que DQN ?</h3>
+    <p>DQN (<i>Deep Q-Network</i>) remplace la <b>Q-table</b> du Q-learning classique par un
+       <b>réseau de neurones</b> qui approxime la fonction de valeur d'action Q(s,a).</p>
+    <div class="schema">
+      <span class="bx">État s</span><span class="ar">→</span>
+      <span class="bx">Réseau Q(s,·;θ)</span><span class="ar">→</span>
+      <span class="bx">[ Q(s,a₁), Q(s,a₂), … Q(s,aₙ) ]</span><span class="ar">→</span>
+      <span class="bx">argmax</span><span class="ar">→</span>
+      <span class="bx">Action a</span>
+    </div>
+    <ul>
+      <li>Le réseau prend l'état en entrée et sort <b>une Q-value par action</b>.</li>
+      <li>L'agent choisit l'action de Q-value maximale : <b>a* = argmaxₐ Q(s,a)</b>.</li>
+      <li>DQN est adapté aux <b>actions DISCRÈTES uniquement</b> (un neurone de sortie par action).</li>
+    </ul>
+    <h4>Cible d'apprentissage</h4>
+    <div class="fx">
+      target = r + <span class="hl-v">γ</span> · max<sub>a'</sub> Q<sub>target</sub>(s', a') · (1 − <span class="hl-a">done</span>)
+    </div>
+    <p class="help" style="margin-top:0">Le facteur (1 − done) annule la valeur future quand l'épisode
+       est terminé : il n'y a plus d'état suivant à valoriser.</p>
+    <div class="warn"><b>⚠ À retenir :</b> DQN utilise BIEN un <b>replay buffer</b> ET un
+      <b>target network</b>. Ce sont les deux ingrédients qui rendent l'entraînement stable.</div>
+  </div>
+
+  <div class="course c-blue">
+    <h3>💡 Section B — Replay Buffer : pourquoi est-il nécessaire ?</h3>
+    <ul>
+      <li><b>Problème</b> : les transitions générées à la suite sont fortement
+          <b>corrélées dans le temps</b> (un pas ressemble beaucoup au précédent). Apprendre
+          dessus dans l'ordre biaise le réseau.</li>
+      <li><b>Solution</b> : stocker chaque transition <b>(s, a, r, s', done)</b> dans une mémoire,
+          puis tirer un <b>mini-batch ALÉATOIRE</b> pour l'entraînement.</li>
+      <li><b>Avantage</b> : on <b>casse la corrélation</b> temporelle et on <b>réutilise</b>
+          chaque expérience plusieurs fois → apprentissage plus stable et plus efficace en données.</li>
+    </ul>
+  </div>
+
+  <div class="course c-blue">
+    <h3>⚡ Section C — Target Network : pourquoi est-il nécessaire ?</h3>
+    <ul>
+      <li><b>Problème</b> : si la cible y = r + γ·max Q(s',a') utilisait le <b>même réseau</b>
+          que celui qu'on entraîne, elle changerait à chaque mise à jour → cible mobile → instabilité.</li>
+      <li><b>Solution</b> : une <b>copie figée</b> du réseau (le target network), mise à jour
+          <b>périodiquement</b> seulement.</li>
+    </ul>
+    <table>
+      <thead><tr><th>Réseau</th><th>Rôle</th><th>Fréquence de mise à jour</th></tr></thead>
+      <tbody>
+        <tr><td><b>Online network</b></td><td>Calcule Q(s,a), apprend</td><td>À chaque step (gradient)</td></tr>
+        <tr><td><b>Target network</b></td><td>Fournit la cible y stable</td><td>Toutes les N étapes (copie)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+ 
+<!-- ============================================================ -->
+<!-- ONGLET 3 — RACE 3 AGENTS                                     -->
+<!-- ============================================================ -->
+<section class="section" id="race">
+  <h1 style="font-size:30px">Race 3 Agents — DQN vs PPO vs A2C</h1>
+  <p>Trois agents traversent un GridWorld 8×8 vers la cible. Chacun a une dynamique différente :
+     DQN (greedy + forte exploration initiale), PPO (équilibré, convergence progressive),
+     A2C (rapide mais instable au début).</p>
+  
+  <h2>Comprendre les 3 familles</h2>
+  <div class="edu-grid">
+    <div class="edu-card e-blue">
+      <h3 style="color:var(--blue)">● DQN</h3>
+      <span class="fam-lbl">Famille : Value-based</span>
+      <ul>
+        <li><b>Principe</b> : apprend Q(s,a), choisit argmax</li>
+        <li><b>Exploration</b> : ε-greedy (fort au début, diminue)</li>
+        <li><b>Forces</b> : stable grâce au replay buffer + target network</li>
+        <li><b>Limite</b> : actions discrètes uniquement</li>
+      </ul>
+    </div>
+    <div class="edu-card e-violet">
+      <h3 style="color:var(--violet)">● PPO</h3>
+      <span class="fam-lbl">Famille : Policy-based / Actor-Critic</span>
+      <ul>
+        <li><b>Principe</b> : apprend π(a|s) directement avec clipping</li>
+        <li><b>Architecture</b> : Acteur (politique) + Critique (valeur)</li>
+        <li><b>Exploration</b> : distribution probabiliste naturelle</li>
+        <li><b>Forces</b> : stable, gère le continu, utilisé en RLHF</li>
+      </ul>
+    </div>
+    <div class="edu-card e-green">
+      <h3 style="color:var(--green)">● A2C</h3>
+      <span class="fam-lbl">Famille : Actor-Critic synchrone</span>
+      <ul>
+        <li><b>Principe</b> : Advantage Actor-Critic</li>
+        <li><b>Avantage</b> : A(s,a) = Q(s,a) − V(s)</li>
+        <li><b>Forces</b> : réduit la variance vs REINFORCE</li>
+        <li><b>Limite</b> : sensible aux hyperparamètres</li>
+      </ul>
+    </div>
+  </div>
+ 
+  <div class="controls">
+    <button class="btn primary" id="rcStart">▶ Lancer la race</button>
+    <button class="btn" id="rcReset">↺ Reset</button>
+    <button class="btn" id="rcSpeed">Vitesse ×1</button>
+  </div>
+ 
+  <div class="race-wrap">
+    <div class="race-cell"><h3 style="color:var(--blue)">● DQN</h3>
+      <canvas class="rc-cv" id="rcDQN" width="240" height="240"
+        style="background:#0a0c11;border-radius:10px;width:100%;border:1px solid var(--line)"></canvas></div>
+    <div class="race-cell"><h3 style="color:var(--violet)">● PPO</h3>
+      <canvas class="rc-cv" id="rcPPO" width="240" height="240"
+        style="background:#0a0c11;border-radius:10px;width:100%;border:1px solid var(--line)"></canvas></div>
+    <div class="race-cell"><h3 style="color:var(--green)">● A2C</h3>
+      <canvas class="rc-cv" id="rcA2C" width="240" height="240"
+        style="background:#0a0c11;border-radius:10px;width:100%;border:1px solid var(--line)"></canvas></div>
+  </div>
+ 
+  <h2>Courbes de récompense (temps réel)</h2>
+  <div class="card"><canvas id="raceChart" height="120"></canvas></div>
+ 
+  <h2>Statistiques</h2>
+  <div class="card scroll-x">
+    <table id="raceStats">
+      <thead><tr><th>Agent</th><th>Épisodes</th><th>Score moyen</th><th>Meilleur score</th><th>État</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <div class="card" id="raceFinal" style="margin-top:14px;display:none">
+    <h3>🏁 Résultat final</h3><p id="raceWinner"></p>
+  </div>
+  
+  <h2>Tableau comparatif des 3 agents</h2>
+  <div class="card scroll-x">
+    <table>
+      <thead><tr><th>Critère</th>
+        <th style="color:var(--blue)">DQN</th>
+        <th style="color:var(--violet)">PPO</th>
+        <th style="color:var(--green)">A2C</th></tr></thead>
+      <tbody>
+        <tr><td><b>Famille</b></td><td>Value-based</td><td>Policy-based / AC</td><td>Actor-Critic</td></tr>
+        <tr><td><b>Exploration</b></td><td>ε-greedy</td><td>Distribution π(a|s)</td><td>Distribution + avantage</td></tr>
+        <tr><td><b>Stabilité</b></td><td>Moyenne (replay+target)</td><td>Élevée (clipping)</td><td>Bonne (sensible aux hyperpar.)</td></tr>
+        <tr><td><b>Actions</b></td><td>Discrètes</td><td>Discrètes + continues</td><td>Discrètes + continues</td></tr>
+        <tr><td><b>On / Off-policy</b></td><td>Off-policy</td><td>On-policy</td><td>On-policy</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+ 
+<!-- ============================================================ -->
+<!-- ONGLET 4 — PPO CLIPPING                                      -->
+<!-- ============================================================ -->
+<section class="section" id="ppo">
+  <h1 style="font-size:30px">PPO Clipping — visualisation interactive</h1>
+  
+  <div class="course c-violet">
+    <h3>📚 Pourquoi PPO ?</h3>
+    <ul>
+      <li><b>Limite de REINFORCE / VPG</b> : les mises à jour de la politique peuvent être
+          <b>trop brutales</b>. Un seul gros pas de gradient peut effondrer une bonne politique
+          → instabilité, performance qui s'écroule.</li>
+      <li><b>Solution PPO</b> : limiter le <b>ratio</b> r(θ) = π<sub>new</sub> / π<sub>old</sub>
+          dans l'intervalle <b>[1−ε, 1+ε]</b>. La politique ne peut pas trop s'éloigner
+          de l'ancienne en une mise à jour.</li>
+      <li><b>Intuition</b> : corriger sa trajectoire <b>progressivement</b>, par petits ajustements,
+          plutôt que de donner un grand coup de volant qui fait sortir de la route.</li>
+    </ul>
+    <div class="fx">
+      r(θ) = <span class="hl-v">π<sub>new</sub>(a|s)</span> / <span class="hl">π<sub>old</sub>(a|s)</span>
+      &nbsp;&nbsp;<span class="cm">// borné dans [1−ε, 1+ε]</span>
+    </div>
+  </div>
+ 
+  <h2>Workflow PPO (11 étapes)</h2>
+  <div class="controls">
+    <button class="btn primary" id="ppoNext">Étape suivante →</button>
+    <button class="btn" id="ppoReset">↺ Reset</button>
+    <span class="mono help" id="ppoProgress" style="margin-left:6px">0 / 11</span>
+  </div>
+  <div class="ppo-steps" id="ppoSteps"></div>
+ 
+  <h2>Mécanisme de clipping</h2>
+  <div class="lab" style="grid-template-columns:minmax(0,1fr) 320px">
+    <div class="card">
+      <canvas id="clipCv" width="640" height="380" style="width:100%"></canvas>
+    </div>
+    <div>
+      <div class="card">
+        <div class="slider-row"><label>ε-clip = <span id="epsClipV" class="mono">0.20</span></label>
+          <input type="range" id="epsClip" min="0.1" max="0.4" step="0.01" value="0.2"></div>
+        <div class="slider-row"><label>Avantage A = <span id="advV" class="mono">+1.0</span></label>
+          <input type="range" id="adv" min="-2" max="2" step="0.1" value="1"></div>
+        <p class="help" id="clipText"></p>
+      </div>
+    </div>
+  </div>
+ 
+  <h2>Objectif PPO complet</h2>
+  <div class="card">
+    <div class="formula" id="ppoFormula">
+      L<sup>CLIP</sup>(θ) = E[
+      <span class="term" data-k="min">min(</span>
+      <span class="term" data-k="ratio">r(θ)·Â</span>,
+      <span class="term" data-k="clip">clip( r(θ), 1−ε, 1+ε )·Â</span>
+      <span class="term" data-k="min">)</span> ]
+    </div>
+    <p class="help" id="termText">Clique sur un terme de la formule pour son explication.</p>
+  </div>
+  
+  <h2>Architecture Actor-Critic de PPO</h2>
+  <div class="course c-violet">
+    <h3>💡 Deux réseaux qui collaborent</h3>
+    <div class="schema">
+      <span class="bx">État s</span><span class="ar">→</span>
+      <span class="bx" style="border-color:var(--violet)">Acteur — Policy Network</span><span class="ar">→</span>
+      <span class="bx">π(a|s) <span style="color:var(--muted)">(probabilités)</span></span>
+      <br>
+      <span class="bx">État s</span><span class="ar">→</span>
+      <span class="bx" style="border-color:var(--green)">Critique — Value Network</span><span class="ar">→</span>
+      <span class="bx">V(s) <span style="color:var(--muted)">(valeur scalaire)</span></span>
+    </div>
+    <ul>
+      <li><b>Acteur</b> = Policy Network → sort <b>π(a|s)</b>, la distribution sur les actions.</li>
+      <li><b>Critique</b> = Value Network → sort <b>V(s)</b>, l'estimation de la valeur de l'état.</li>
+    </ul>
+    <h4>Avantage et fonctions de perte</h4>
+    <div class="fx">
+      <span class="cm"># Avantage : l'action a-t-elle fait mieux que la moyenne attendue ?</span><br>
+      A(s,a) = r + <span class="hl-v">γ</span>·V(s') − V(s)<br><br>
+      <span class="cm"># Perte de l'acteur (on détache l'avantage du graphe)</span><br>
+      actor_loss = − log <span class="hl-v">π(a|s)</span> · A(s,a)<span class="hl-a">.detach()</span><br><br>
+      <span class="cm"># Perte du critique (régression vers la cible TD)</span><br>
+      critic_loss = ( r + <span class="hl-v">γ</span>·V(s') − V(s) )²
+    </div>
+    <div class="warn"><b>⚠ À retenir :</b> PPO est <b>policy-based</b> MAIS utilise une
+      <b>architecture actor-critic</b>. Le <b>Critique donne une VALEUR</b> (un scalaire V(s)),
+      <b>pas une probabilité</b> — c'est l'Acteur qui produit la distribution π(a|s).</div>
+  </div>
+</section>
+ 
+<!-- ============================================================ -->
+<!-- ONGLET 5 — REPLAY BUFFER & TARGET NETWORK                    -->
+<!-- ============================================================ -->
+<section class="section" id="replay">
+  <h1 style="font-size:30px">Replay Buffer & Target Network</h1>
+  <p>Visualisation du flux DQN complet : collecte d'expériences, échantillonnage aléatoire,
+     calcul de la cible avec le target network, et minimisation de la loss.</p>
+ 
+  <div class="controls">
+    <button class="btn primary" id="rbStep">⏭ Simuler un pas</button>
+    <button class="btn" id="rbAuto">▶ Auto (continu)</button>
+    <button class="btn" id="rbReset">↺ Reset</button>
+  </div>
+ 
+  <div class="flow">
+    <div class="flow-box" id="fbEnv"><div class="t">Environnement</div><div class="v">s, r, s'</div></div>
+    <div class="flow-box" id="fbAgent"><div class="t">Agent (ε-greedy)</div><div class="v">a</div></div>
+    <div class="flow-box" id="fbBuf"><div class="t">Replay Buffer</div><div class="v" id="fbBufN">0 transitions</div></div>
+    <div class="flow-box" id="fbOnline"><div class="t">Online Q-Net</div><div class="v" id="fbQ">Q(s,a)=—</div></div>
+    <div class="flow-box" id="fbTarget"><div class="t">Target Net</div><div class="v" id="fbY">y=—</div></div>
+    <div class="flow-box" id="fbLoss"><div class="t">Loss (Q−y)²</div><div class="v" id="fbL">—</div></div>
+  </div>
+ 
+  <h3 style="margin-top:6px">Mémoire (FIFO — capacité 24)</h3>
+  <div class="buf" id="bufView"></div>
+  <div class="grid" style="grid-template-columns:repeat(3,1fr);margin-top:14px">
+    <div class="stat"><div class="lbl">Transitions</div><div class="val" id="rbCount">0</div></div>
+    <div class="stat"><div class="lbl">Loss courante</div><div class="val" id="rbLoss">—</div></div>
+    <div class="stat"><div class="lbl">Étape</div><div class="val" id="rbStepN">0</div></div>
+  </div>
+  <p class="help" id="rbCopy" style="margin-top:10px;color:var(--violet)"></p>
+  
+  <h2>Les deux piliers de la stabilité DQN</h2>
+
+  <div class="course c-blue">
+    <h3>📚 Pourquoi un Replay Buffer ?</h3>
+    <ul>
+      <li><b>Sans buffer</b> : l'agent apprend les transitions <b>dans l'ordre</b> où elles
+          arrivent → fort <b>biais temporel</b>, le réseau sur-apprend la situation du moment.</li>
+      <li><b>Analogie</b> : un étudiant qui ne révise <b>que le dernier chapitre</b> juste avant
+          l'examen — il oublie tout le reste et généralise mal.</li>
+      <li><b>Avec buffer</b> : on tire un <b>mini-batch aléatoire</b> d'expériences passées →
+          on réutilise chaque expérience plusieurs fois et on mélange les contextes.</li>
+    </ul>
+    <h4>Fonction de perte minimisée</h4>
+    <div class="fx">
+      L = ( Q(s,a) − <span class="hl-a">y</span> )²
+      &nbsp;&nbsp;avec&nbsp;&nbsp;
+      <span class="hl-a">y</span> = r + <span class="hl-v">γ</span> · max<sub>a'</sub> Q<sub>target</sub>(s', a')
+    </div>
+  </div>
+
+  <div class="course c-green">
+    <h3>⚡ Pourquoi un Target Network ?</h3>
+    <ul>
+      <li><b>Sans target</b> : la cible y est calculée avec le réseau qu'on entraîne → elle
+          <b>bouge à chaque step</b> → instabilité, oscillations, divergence.</li>
+      <li><b>Analogie</b> : essayer de <b>viser une cible qui se déplace à chaque tir</b> —
+          impossible de se stabiliser.</li>
+      <li><b>Avec target</b> : une <b>copie figée</b> des poids θ⁻, mise à jour seulement
+          <b>toutes les C étapes</b>, fournit une cible stable le temps de converger.</li>
+    </ul>
+    <div class="fx">
+      <span class="cm"># Mise à jour périodique du target</span><br>
+      tous les C pas :&nbsp;&nbsp;<span class="hl-g">θ⁻</span> ← <span class="hl">θ</span>
+      &nbsp;&nbsp;<span class="cm">// copie online → target</span>
+    </div>
+  </div>
+ 
+  <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:18px">
+    <div class="card k-blue" style="border-radius:14px">
+      <h3>Pourquoi un Replay Buffer ?</h3>
+      <p>Les transitions successives sont fortement <b>corrélées dans le temps</b>. En tirant un
+         mini-batch <b>aléatoire</b> d'expériences passées, on casse cette corrélation et on
+         réutilise chaque expérience plusieurs fois → apprentissage plus stable et efficace.</p>
+    </div>
+    <div class="card k-green" style="border-radius:14px">
+      <h3>Pourquoi un Target Network ?</h3>
+      <p>Si la cible y = r + γ·max Q(s',a') utilisait le réseau en cours d'entraînement, elle
+         <b>bougerait à chaque pas</b> (cible mobile → instabilité). Une copie figée, mise à jour
+         périodiquement, fournit une cible stable pour la régression.</p>
+    </div>
+  </div>
+</section>
+ 
+<!-- ============================================================ -->
+<!-- ONGLET 6 — COMPARATIF GLOBAL                                 -->
+<!-- ============================================================ -->
+<section class="section" id="compare">
+  <h1 style="font-size:30px">Comparatif global</h1>
+  
+  <h2>Roadmap des algorithmes</h2>
+  <div class="course c-blue" style="border-left-color:var(--line)">
+    <h3>📚 L'évolution : chaque algo résout un problème du précédent</h3>
+    <div class="roadmap">
+      <div class="rm-item r-blue">
+        <span class="nm">DQN</span>
+        <span class="ph"><b>Problème résolu</b> : Q-table trop grande. <span class="imp">Amélioration</span> : réseau de neurones approxime Q. <span class="lim">Limite</span> : actions discrètes seulement.</span>
+      </div>
+      <div class="rm-item r-violet">
+        <span class="nm">REINFORCE</span>
+        <span class="ph"><b>Problème résolu</b> : apprendre la politique directement. <span class="imp">Amélioration</span> : simple, gère le continu. <span class="lim">Limite</span> : forte variance.</span>
+      </div>
+      <div class="rm-item r-green">
+        <span class="nm">Actor-Critic</span>
+        <span class="ph"><b>Problème résolu</b> : réduire la variance. <span class="imp">Amélioration</span> : hybride (politique + valeur). <span class="lim">Limite</span> : plus complexe à régler.</span>
+      </div>
+      <div class="rm-item r-violet">
+        <span class="nm">PPO</span>
+        <span class="ph"><b>Problème résolu</b> : mises à jour brutales. <span class="imp">Amélioration</span> : clipping → stable. <span class="lim">Limite</span> : demande beaucoup d'épisodes.</span>
+      </div>
+      <div class="rm-item r-amber">
+        <span class="nm">DDPG</span>
+        <span class="ph"><b>Problème résolu</b> : contrôle continu déterministe. <span class="imp">Amélioration</span> : off-policy. <span class="lim">Limite</span> : sensible au bruit.</span>
+      </div>
+      <div class="rm-item r-green">
+        <span class="nm">TD3</span>
+        <span class="ph"><b>Problème résolu</b> : surestimation des Q-values. <span class="imp">Amélioration</span> : deux critiques → moins de biais. <span class="lim">Limite</span> : plus complexe.</span>
+      </div>
+      <div class="rm-item r-red">
+        <span class="nm">SAC</span>
+        <span class="ph"><b>Problème résolu</b> : exploration insuffisante. <span class="imp">Amélioration</span> : entropie → exploration auto. <span class="lim">Limite</span> : plus avancé.</span>
+      </div>
+    </div>
+  </div>
+ 
+  <h2>Tableau des algorithmes</h2>
+  <div class="card scroll-x">
+    <table>
+      <thead><tr><th>Algorithme</th><th>Type</th><th>Espace d'actions</th><th>On/Off-Policy</th>
+        <th>Stabilité</th><th>Cas d'usage</th></tr></thead>
+      <tbody>
+        <tr><td><b>DQN</b></td><td>Value-based</td><td>Discret</td><td>Off-policy</td><td>Moyenne (avec replay+target)</td><td>Atari, jeux discrets</td></tr>
+        <tr><td><b>Policy Gradient</b><br><span class="help">REINFORCE / VPG</span></td><td>Policy-based</td><td>Discret + continu</td><td>On-policy</td><td>Faible (forte variance)</td><td>Bases pédagogiques</td></tr>
+        <tr><td><b>Actor-Critic</b></td><td>Hybride</td><td>Discret + continu</td><td>On-policy</td><td>Bonne</td><td>Contrôle général</td></tr>
+        <tr><td><b>PPO</b></td><td>Policy-based / AC</td><td>Discret + continu</td><td>On-policy</td><td>Élevée (clipping)</td><td>Robotique, jeux, LLM</td></tr>
+        <tr><td><b>A2C</b></td><td>Actor-Critic</td><td>Discret + continu</td><td>On-policy</td><td>Bonne</td><td>Tâches synchrones</td></tr>
+        <tr><td><b>TD3</b></td><td>Actor-Critic déterministe</td><td>Continu</td><td>Off-policy</td><td>Élevée</td><td>Contrôle continu précis</td></tr>
+        <tr><td><b>SAC</b></td><td>Actor-Critic + entropie</td><td>Continu</td><td>Off-policy</td><td>Très élevée</td><td>Contrôle, exploration robuste</td></tr>
+      </tbody>
+    </table>
+  </div>
+  
+  <h2>Comment choisir ?</h2>
+  <div class="card scroll-x">
+    <table>
+      <thead><tr><th>Situation</th><th>Algorithme conseillé</th></tr></thead>
+      <tbody>
+        <tr><td>Actions discrètes, jeux simples</td><td><b style="color:var(--blue)">DQN</b></td></tr>
+        <tr><td>Actions continues, robotique</td><td><b style="color:var(--violet)">PPO</b>, <b style="color:var(--green)">TD3</b>, <b style="color:var(--amber)">SAC</b></td></tr>
+        <tr><td>Besoin de stabilité</td><td><b style="color:var(--violet)">PPO</b></td></tr>
+        <tr><td>Exploration robuste</td><td><b style="color:var(--amber)">SAC</b></td></tr>
+        <tr><td>Contrôle continu précis</td><td><b style="color:var(--green)">TD3</b></td></tr>
+      </tbody>
+    </table>
+  </div>
+ 
+  <h2>Radar — DQN vs PPO vs SAC</h2>
+  <div class="card" style="max-width:560px;margin:0 auto"><canvas id="radar" height="320"></canvas></div>
+ 
+  <h2>Arbre de décision</h2>
+  <div class="card tree" id="tree">
+    <div class="tree-q" id="treeQ"></div>
+    <div class="tree-opts" id="treeOpts"></div>
+    <div class="tree-res" id="treeRes"></div>
+    <button class="btn" id="treeRestart" style="margin-top:14px;display:none">↺ Recommencer</button>
+  </div>
+ 
+  <h2>Points clés à retenir</h2>
+  <div class="grid keys">
+    <div class="key-card k-blue"><span class="tag t-blue">DQN</span><h3 style="margin-top:8px">Value-based</h3>
+      <ul><li>Réseau Q(s,a), action = argmax</li><li>Replay buffer + target network</li>
+        <li>Actions discrètes</li><li>Off-policy</li></ul></div>
+    <div class="key-card k-violet"><span class="tag t-violet">Policy Gradient</span><h3 style="margin-top:8px">Policy-based</h3>
+      <ul><li>Apprend π(a|s) directement</li><li>Gère le continu</li>
+        <li>Forte variance (REINFORCE)</li><li>On-policy</li></ul></div>
+    <div class="key-card k-green"><span class="tag t-green">Actor-Critic</span><h3 style="margin-top:8px">Hybride</h3>
+      <ul><li>Acteur = politique, Critique = valeur</li><li>Avantage A = Q − V</li>
+        <li>Réduit la variance</li><li>Bon compromis</li></ul></div>
+    <div class="key-card k-amber"><span class="tag t-amber">PPO</span><h3 style="margin-top:8px">Policy-based / AC</h3>
+      <ul><li>Clipping du ratio r(θ)</li><li>Mises à jour prudentes</li>
+        <li>Stable et robuste</li><li>Standard moderne</li></ul></div>
+  </div>
+ 
+  <h2>Algorithmes modernes</h2>
+  <div class="grid" style="grid-template-columns:1fr 1fr">
+    <div class="card">
+      <span class="tag t-green">TD3</span>
+      <h3 style="margin-top:8px">Twin Delayed DDPG</h3>
+      <p>Amélioration de DDPG pour le contrôle continu déterministe. Deux critiques (twin) pour
+         limiter la surestimation des Q-values, mises à jour retardées de l'acteur, et lissage
+         de la cible. Très stable sur les tâches de robotique.</p>
+    </div>
+    <div class="card">
+      <span class="tag t-violet">SAC</span>
+      <h3 style="margin-top:8px">Soft Actor-Critic</h3>
+      <p>Actor-Critic off-policy qui maximise récompense <b>et entropie</b> de la politique :
+         l'agent est encouragé à rester exploratoire. Excellente efficacité d'échantillonnage et
+         robustesse, référence pour le contrôle continu.</p>
+    </div>
+  </div>
+</section>
+ 
+</main>
+ 
+<script>
+/* ====================================================================
+   NAVIGATION ENTRE ONGLETS
+   ==================================================================== */
+const tabs = document.querySelectorAll('.tab-btn');
+const sections = document.querySelectorAll('.section');
+let currentTab = 'home';
+function goTab(id){
+  currentTab = id;
+  tabs.forEach(t=>t.classList.toggle('active', t.dataset.tab===id));
+  sections.forEach(s=>s.classList.toggle('active', s.id===id));
+  window.scrollTo({top:0,behavior:'smooth'});
+  // initialisations paresseuses
+  if(id==='race') initRaceChart();
+  if(id==='compare') initRadar();
+  if(id==='ppo') drawClip();
+}
+tabs.forEach(t=>t.addEventListener('click',()=>goTab(t.dataset.tab)));
+document.querySelectorAll('.fam').forEach(f=>f.addEventListener('click',()=>goTab(f.dataset.go)));
+ 
+/* ====================================================================
+   ONGLET 1 — ACCUEIL : jauges comparatives
+   ==================================================================== */
+const famData = [
+  {name:'Value-based (DQN)', color:'var(--blue)', stab:75, cont:25, eff:80},
+  {name:'Policy-based (PG)', color:'var(--violet)', stab:40, cont:90, eff:45},
+  {name:'Actor-Critic (PPO)', color:'var(--green)', stab:88, cont:92, eff:70},
+];
+(function buildGauges(){
+  const wrap = document.getElementById('famGauges');
+  famData.forEach(f=>{
+    const el = document.createElement('div'); el.className='gauge';
+    el.innerHTML = `<h3 style="font-size:13px;margin-bottom:10px">${f.name}</h3>
+      ${meter('Stabilité',f.stab,f.color)}
+      ${meter('Actions continues',f.cont,f.color)}
+      ${meter('Efficacité',f.eff,f.color)}`;
+    wrap.appendChild(el);
+  });
+  // animation au chargement
+  setTimeout(()=>document.querySelectorAll('#famGauges .bar-meter i')
+    .forEach(i=>i.style.width=i.dataset.w+'%'),200);
+})();
+function meter(label,val,color){
+  return `<div style="text-align:left;margin-bottom:8px">
+    <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted)">
+      <span>${label}</span><span class="mono">${val}</span></div>
+    <div class="bar-meter"><i data-w="${val}" style="width:0;background:${color}"></i></div></div>`;
+}
+ 
+/* ====================================================================
+   ONGLET 2 — SNAKE DQN
+   ==================================================================== */
+(function snakeModule(){
+  const cv = document.getElementById('snakeCv'), ctx = cv.getContext('2d');
+  const G = 20, CELL = cv.width/G;       // grille 20x20
+  const DIRS = {up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
+  const DIRKEYS = ['up','down','left','right'];
+  let snake, food, dir, score, episode=0, epsilon=1.0, steps, maxSteps, scores=[], qDisplay={};
+  let running=false, speedIdx=0, rafId=null, acc=0, last=0;
+  const speeds=[90,55,25], speedLabels=['×1','×2','×5'];
+ 
+  function reset(full){
+    snake=[{x:10,y:10},{x:9,y:10},{x:8,y:10}]; dir='right';
+    placeFood(); score=0; steps=0; maxSteps=300;
+    if(full){episode=0;epsilon=1.0;scores=[];}
+    qDisplay={up:0,down:0,left:0,right:0};
+    render(); updatePanel();
+  }
+  function placeFood(){
+    do{food={x:(Math.random()*G)|0,y:(Math.random()*G)|0};}
+    while(snake.some(s=>s.x===food.x&&s.y===food.y));
+  }
+  // Heuristique simulant la sortie d'un Q-network
+  function qValues(){
+    const head=snake[0]; const q={};
+    const opp={up:'down',down:'up',left:'right',right:'left'};
+    DIRKEYS.forEach(d=>{
+      if(d===opp[dir]){q[d]=-9; return;}      // demi-tour interdit
+      const nx=head.x+DIRS[d][0], ny=head.y+DIRS[d][1];
+      const dead = nx<0||ny<0||nx>=G||ny>=G||snake.some((s,i)=>i<snake.length-1&&s.x===nx&&s.y===ny);
+      if(dead){q[d]=-8+Math.random()*0.5; return;}
+      const distNow=Math.abs(head.x-food.x)+Math.abs(head.y-food.y);
+      const distNew=Math.abs(nx-food.x)+Math.abs(ny-food.y);
+      let v=(distNow-distNew)*2.2;            // se rapprocher = bonne Q
+      // bonus "espace libre" autour de la case
+      let open=0; for(const k in DIRS){const ox=nx+DIRS[k][0],oy=ny+DIRS[k][1];
+        if(ox>=0&&oy>=0&&ox<G&&oy<G&&!snake.some(s=>s.x===ox&&s.y===oy))open++;}
+      v+=open*0.4 + (Math.random()-0.5)*0.6;
+      q[d]=v;
+    });
+    return q;
+  }
+  function chooseAction(q){
+    const legal=DIRKEYS.filter(d=>q[d]>-7);
+    if(Math.random()<epsilon){             // exploration
+      return legal[(Math.random()*legal.length)|0] || dir;
+    }
+    return legal.reduce((b,d)=>q[d]>q[b]?d:b, legal[0]||dir); // exploitation argmax
+  }
+  function step(){
+    const q=qValues(); qDisplay=q;
+    const a=chooseAction(q); dir=a;
+    const head={x:snake[0].x+DIRS[a][0], y:snake[0].y+DIRS[a][1]};
+    const hit = head.x<0||head.y<0||head.x>=G||head.y>=G||
+                snake.some((s,i)=>i<snake.length-1&&s.x===head.x&&s.y===head.y);
+    if(hit||steps>maxSteps){ endEpisode(); return; }
+    snake.unshift(head); steps++;
+    if(head.x===food.x&&head.y===food.y){ score++; placeFood(); }
+    else snake.pop();
+    document.getElementById('qpick').textContent='Action choisie : '+a.toUpperCase()+
+      (Math.random()<epsilon?'':'');
+    updatePanel();
+  }
+  function endEpisode(){
+    scores.push(score); episode++;
+    epsilon=Math.max(0.01, epsilon*0.92);   // décroissance ε
+    reset(false);
+  }
+  function render(){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    // grille discrète
+    ctx.strokeStyle='rgba(255,255,255,.03)';
+    for(let i=0;i<=G;i++){ctx.beginPath();ctx.moveTo(i*CELL,0);ctx.lineTo(i*CELL,cv.height);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(0,i*CELL);ctx.lineTo(cv.width,i*CELL);ctx.stroke();}
+    // food
+    ctx.fillStyle='#f87171';
+    ctx.beginPath();ctx.arc(food.x*CELL+CELL/2,food.y*CELL+CELL/2,CELL/2.6,0,7);ctx.fill();
+    // snake
+    snake.forEach((s,i)=>{
+      ctx.fillStyle= i===0?'#34d399':`rgba(52,211,153,${0.9-i*0.03})`;
+      roundRect(s.x*CELL+1.5,s.y*CELL+1.5,CELL-3,CELL-3,4); ctx.fill();
+    });
+  }
+  function roundRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);
+    ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+ 
+  // Panneau latéral
+  const qbarsEl=document.getElementById('qbars');
+  const qColors={up:'var(--blue)',down:'var(--violet)',left:'var(--green)',right:'var(--amber)'};
+  DIRKEYS.forEach(d=>{
+    const el=document.createElement('div');el.className='qbar';el.id='qb_'+d;
+    el.innerHTML=`<div class="top"><span>${d.toUpperCase()}</span><span id="qv_${d}">0.00</span></div>
+      <div class="track"><i class="fill" id="qf_${d}" style="width:0;background:${qColors[d]}"></i></div>`;
+    qbarsEl.appendChild(el);
+  });
+  function updatePanel(){
+    render();
+    const vals=DIRKEYS.map(d=>qDisplay[d]||0);
+    const mn=Math.min(...vals,0), mx=Math.max(...vals,1);
+    DIRKEYS.forEach(d=>{
+      const v=qDisplay[d]||0, pct=((v-mn)/(mx-mn||1))*100;
+      document.getElementById('qf_'+d).style.width=Math.max(2,pct)+'%';
+      document.getElementById('qv_'+d).textContent=v.toFixed(2);
+    });
+    document.getElementById('snEp').textContent=episode;
+    document.getElementById('snScore').textContent=score;
+    document.getElementById('epsVal').textContent=epsilon.toFixed(3);
+    document.getElementById('epsBar').style.width=(epsilon*100)+'%';
+    drawSpark();
+  }
+  // Sparkline
+  const sp=document.getElementById('spark'), sctx=sp.getContext('2d');
+  function drawSpark(){
+    sctx.clearRect(0,0,sp.width,sp.height);
+    if(scores.length<2)return;
+    const mx=Math.max(...scores,1), n=scores.length, last30=scores.slice(-40);
+    const w=sp.width/(last30.length-1);
+    sctx.strokeStyle='#4f8ef7';sctx.lineWidth=2;sctx.beginPath();
+    last30.forEach((v,i)=>{const x=i*w, y=sp.height-4-(v/mx)*(sp.height-8);
+      i?sctx.lineTo(x,y):sctx.moveTo(x,y);});
+    sctx.stroke();
+    sctx.fillStyle='rgba(79,142,247,.12)';sctx.lineTo(sp.width,sp.height);sctx.lineTo(0,sp.height);
+    sctx.fill();
+  }
+  // Boucle rAF
+  function loop(ts){
+    if(!running)return;
+    if(!last)last=ts; acc+=ts-last; last=ts;
+    if(acc>=speeds[speedIdx]){ step(); acc=0; }
+    rafId=requestAnimationFrame(loop);
+  }
+  document.getElementById('snStart').onclick=()=>{if(running)return;running=true;last=0;rafId=requestAnimationFrame(loop);};
+  document.getElementById('snPause').onclick=()=>{running=false;};
+  document.getElementById('snReset').onclick=()=>{running=false;reset(true);};
+  document.getElementById('snSpeed').onclick=(e)=>{speedIdx=(speedIdx+1)%3;e.target.textContent='Vitesse '+speedLabels[speedIdx];};
+  reset(true);
+ 
+  // Accordéon workflow DQN
+  const dqnSteps=[
+    ['Observer l\'état s','L\'agent reçoit l\'état courant (image, vecteur de capteurs…).'],
+    ['Choisir une action (ε-greedy)','Avec probabilité ε : action aléatoire (exploration). Sinon argmax Q(s,a).'],
+    ['Exécuter & observer','L\'environnement renvoie la récompense r, l\'état suivant s\' et done.'],
+    ['Stocker la transition','(s, a, r, s\', done) est ajouté au replay buffer (FIFO).'],
+    ['Échantillonner un mini-batch','On tire aléatoirement des expériences passées pour casser la corrélation.'],
+    ['Calculer la cible y','y = r + γ·max Q_target(s\', a\') via le target network (figé).'],
+    ['Minimiser la loss','Loss = (Q(s,a) − y)² ; rétropropagation sur le réseau online.'],
+    ['Décroître ε','ε diminue progressivement : exploration → exploitation.'],
+    ['Copier vers le target','Périodiquement, online → target pour stabiliser les cibles.'],
+    ['Répéter','Boucler jusqu\'à la condition d\'arrêt (récompense stable, max épisodes…).'],
+  ];
+  const accEl=document.getElementById('dqnAcc');
+  dqnSteps.forEach((s,i)=>{
+    const it=document.createElement('div');it.className='acc-item'+(i===0?' open':'');
+    it.innerHTML=`<div class="acc-head"><span class="num">${i+1}</span>${s[0]}</div>
+      <div class="acc-body"><p>${s[1]}</p></div>`;
+    it.querySelector('.acc-head').onclick=()=>it.classList.toggle('open');
+    accEl.appendChild(it);
+  });
+})();
+ 
+/* ====================================================================
+   ONGLET 3 — RACE 3 AGENTS (GridWorld 8x8)
+   ==================================================================== */
+let raceChart=null;
+(function raceModule(){
+  const N=8, MAXEP=25;
+  const cfgs={
+    DQN:{cv:'rcDQN',color:'#4f8ef7'},
+    PPO:{cv:'rcPPO',color:'#a78bfa'},
+    A2C:{cv:'rcA2C',color:'#34d399'},
+  };
+  const agents={};
+  let running=false,rafId=null,acc=0,last=0,speedIdx=0;
+  const speeds=[110,60,28],speedLabels=['×1','×2','×5'];
+ 
+  function mk(name){
+    const c=cfgs[name];const cv=document.getElementById(c.cv);
+    return {name,color:c.color,cv,ctx:cv.getContext('2d'),cell:cv.width/N,
+      x:0,y:0,ep:0,steps:0,rewards:[],best:0,sum:0,done:false,trail:[]};
+  }
+  function resetAgent(a){a.x=0;a.y=0;a.steps=0;a.trail=[];}
+  function resetAll(){
+    Object.keys(cfgs).forEach(k=>{agents[k]=agents[k]||mk(k);Object.assign(agents[k],
+      {x:0,y:0,ep:0,steps:0,rewards:[],best:0,sum:0,done:false,trail:[]});});
+    drawAll();updateStats();
+    document.getElementById('raceFinal').style.display='none';
+    if(raceChart){raceChart.data.labels=[];raceChart.data.datasets.forEach(d=>d.data=[]);raceChart.update();}
+  }
+  // politique de déplacement par agent
+  function policyMove(a){
+    const target={x:N-1,y:N-1};
+    const greedy=()=>{ // réduire la distance Manhattan
+      const opts=[];
+      if(a.x<target.x)opts.push([1,0]); if(a.x>target.x)opts.push([-1,0]);
+      if(a.y<target.y)opts.push([0,1]); if(a.y>target.y)opts.push([0,-1]);
+      return opts[(Math.random()*opts.length)|0]||[0,0];
+    };
+    const rand=()=>{const m=[[1,0],[-1,0],[0,1],[0,-1]];return m[(Math.random()*4)|0];};
+    let expl;
+    if(a.name==='DQN'){expl=Math.max(0.05,0.9-a.ep*0.06);}       // forte au début, décroît vite
+    else if(a.name==='PPO'){expl=Math.max(0.08,0.45-a.ep*0.015);}// équilibré, progressif
+    else{expl=(a.ep<5)?(Math.random()<0.4?0.7:0.1):Math.max(0.05,0.3-a.ep*0.02);} // A2C instable tôt
+    const mv=Math.random()<expl?rand():greedy();
+    a.x=Math.max(0,Math.min(N-1,a.x+mv[0]));
+    a.y=Math.max(0,Math.min(N-1,a.y+mv[1]));
+    a.steps++; a.trail.push({x:a.x,y:a.y}); if(a.trail.length>40)a.trail.shift();
+  }
+  function tick(){
+    let allDone=true;
+    Object.values(agents).forEach(a=>{
+      if(a.done)return; allDone=false;
+      policyMove(a);
+      if((a.x===N-1&&a.y===N-1) || a.steps>120){
+        const reward=Math.max(0,120-a.steps);  // moins de pas = meilleure récompense
+        a.rewards.push(reward); a.sum+=reward; a.best=Math.max(a.best,reward); a.ep++;
+        resetAgent(a);
+        if(a.ep>=MAXEP)a.done=true;
+        pushChart();
+      }
+    });
+    drawAll(); updateStats();
+    if(allDone){running=false;showFinal();}
+  }
+  function drawGrid(a){
+    const{ctx,cv,cell}=a;ctx.clearRect(0,0,cv.width,cv.height);
+    ctx.strokeStyle='rgba(255,255,255,.05)';
+    for(let i=0;i<=N;i++){ctx.beginPath();ctx.moveTo(i*cell,0);ctx.lineTo(i*cell,cv.height);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(0,i*cell);ctx.lineTo(cv.width,i*cell);ctx.stroke();}
+    // cible
+    ctx.fillStyle='rgba(251,191,36,.85)';
+    ctx.fillRect((N-1)*cell+3,(N-1)*cell+3,cell-6,cell-6);
+    // trail
+    a.trail.forEach((t,i)=>{ctx.fillStyle=a.color+Math.floor(20+i/a.trail.length*40).toString(16).padStart(2,'0');
+      ctx.fillRect(t.x*cell+cell*0.3,t.y*cell+cell*0.3,cell*0.4,cell*0.4);});
+    // agent
+    ctx.fillStyle=a.color;
+    ctx.beginPath();ctx.arc(a.x*cell+cell/2,a.y*cell+cell/2,cell/3,0,7);ctx.fill();
+  }
+  function drawAll(){Object.values(agents).forEach(drawGrid);}
+  function updateStats(){
+    const tb=document.querySelector('#raceStats tbody');tb.innerHTML='';
+    Object.values(agents).forEach(a=>{
+      const avg=a.rewards.length?(a.sum/a.rewards.length).toFixed(1):'—';
+      tb.innerHTML+=`<tr><td><b style="color:${a.color}">●</b> ${a.name}</td><td>${a.ep}</td>
+        <td>${avg}</td><td>${a.best}</td><td>${a.done?'✅ convergé':'⏳ en cours'}</td></tr>`;
+    });
+  }
+  function pushChart(){
+    if(!raceChart)return;
+    const maxEp=Math.max(...Object.values(agents).map(a=>a.rewards.length));
+    raceChart.data.labels=Array.from({length:maxEp},(_,i)=>i+1);
+    raceChart.data.datasets[0].data=agents.DQN.rewards;
+    raceChart.data.datasets[1].data=agents.PPO.rewards;
+    raceChart.data.datasets[2].data=agents.A2C.rewards;
+    raceChart.update('none');
+  }
+  function showFinal(){
+    const ranked=Object.values(agents).map(a=>({n:a.name,c:a.color,
+      avg:a.sum/a.rewards.length})).sort((x,y)=>y.avg-x.avg);
+    document.getElementById('raceFinal').style.display='block';
+    document.getElementById('raceWinner').innerHTML=
+      `Classement par score moyen : `+ranked.map((r,i)=>
+        `<b style="color:${r.c}">${i+1}. ${r.n}</b> (${r.avg.toFixed(1)})`).join(' · ');
+  }
+  function loop(ts){if(!running)return;if(!last)last=ts;acc+=ts-last;last=ts;
+    if(acc>=speeds[speedIdx]){tick();acc=0;}rafId=requestAnimationFrame(loop);}
+  document.getElementById('rcStart').onclick=()=>{if(running)return;
+    if(Object.values(agents).every(a=>a.done))resetAll();
+    running=true;last=0;rafId=requestAnimationFrame(loop);};
+  document.getElementById('rcReset').onclick=()=>{running=false;resetAll();};
+  document.getElementById('rcSpeed').onclick=e=>{speedIdx=(speedIdx+1)%3;e.target.textContent='Vitesse '+speedLabels[speedIdx];};
+  resetAll();
+})();
+function initRaceChart(){
+  if(raceChart)return;
+  const ctx=document.getElementById('raceChart').getContext('2d');
+  raceChart=new Chart(ctx,{type:'line',data:{labels:[],datasets:[
+    {label:'DQN',data:[],borderColor:'#4f8ef7',backgroundColor:'transparent',tension:.3,pointRadius:0,borderWidth:2},
+    {label:'PPO',data:[],borderColor:'#a78bfa',backgroundColor:'transparent',tension:.3,pointRadius:0,borderWidth:2},
+    {label:'A2C',data:[],borderColor:'#34d399',backgroundColor:'transparent',tension:.3,pointRadius:0,borderWidth:2},
+  ]},options:{responsive:true,animation:false,
+    scales:{x:{title:{display:true,text:'Épisode',color:'#8b93a7'},ticks:{color:'#8b93a7'},grid:{color:'#2a3142'}},
+      y:{title:{display:true,text:'Récompense',color:'#8b93a7'},ticks:{color:'#8b93a7'},grid:{color:'#2a3142'}}},
+    plugins:{legend:{labels:{color:'#e6e9ef'}}}}});
+}
+ 
+/* ====================================================================
+   ONGLET 4 — PPO CLIPPING
+   ==================================================================== */
+(function ppoModule(){
+  // Workflow 11 étapes
+  const steps=['Collecter des trajectoires','Calculer les récompenses','Estimer la valeur V(s) (critique)',
+    'Calculer l\'avantage Â = Q − V','Calculer le ratio r(θ)=π_new/π_old','Appliquer le clipping sur r(θ)',
+    'Objectif acteur L^CLIP','Loss critique (valeur)','Bonus d\'entropie','Rétropropagation (plusieurs epochs)',
+    'Mettre à jour π_old ← π_new'];
+  const wrap=document.getElementById('ppoSteps');let cur=0;
+  steps.forEach((s,i)=>{const el=document.createElement('div');el.className='ppo-step';el.id='ps_'+i;
+    el.innerHTML=`<div class="n">ÉTAPE ${i+1}</div>${s}`;wrap.appendChild(el);});
+  function renderSteps(){steps.forEach((_,i)=>document.getElementById('ps_'+i).classList.toggle('on',i<cur));
+    document.getElementById('ppoProgress').textContent=cur+' / 11';}
+  document.getElementById('ppoNext').onclick=()=>{if(cur<11)cur++;renderSteps();};
+  document.getElementById('ppoReset').onclick=()=>{cur=0;renderSteps();};
+  renderSteps();
+ 
+  // Formule cliquable
+  const explain={
+    min:'Le minimum garantit qu\'on prend la borne la plus pessimiste : on ne profite jamais d\'une mise à jour trop optimiste.',
+    ratio:'r(θ)·Â : objectif non clippé. r(θ)=π_new(a|s)/π_old(a|s) mesure de combien la politique a changé.',
+    clip:'clip(r(θ),1−ε,1+ε)·Â : borne le ratio dans [1−ε, 1+ε]. Si la politique change trop, le gradient est coupé → pas de saut brutal.',
+  };
+  document.querySelectorAll('#ppoFormula .term').forEach(t=>t.onclick=()=>{
+    document.querySelectorAll('#ppoFormula .term').forEach(x=>x.classList.remove('sel'));
+    document.querySelectorAll(`#ppoFormula .term[data-k="${t.dataset.k}"]`).forEach(x=>x.classList.add('sel'));
+    document.getElementById('termText').textContent=explain[t.dataset.k];
+  });
+})();
+ 
+// Visualisation du clipping (canvas natif)
+function drawClip(){
+  const cv=document.getElementById('clipCv');if(!cv)return;const ctx=cv.getContext('2d');
+  const W=cv.width,H=cv.height,pad=46;
+  const eps=parseFloat(document.getElementById('epsClip').value);
+  const A=parseFloat(document.getElementById('adv').value);
+  ctx.clearRect(0,0,W,H);
+  // axes : X = r(θ) de 0 à 2 ; Y = objectif
+  const rMin=0,rMax=2;
+  const yMin=Math.min(-2.6, (1+eps)*Math.min(A,0), A*0-3), yMax=Math.max(2.6,(1+eps)*Math.max(A,0)+0.5);
+  const X=r=>pad+( (r-rMin)/(rMax-rMin) )*(W-pad*1.4);
+  const Y=v=>H-pad-((v-yMin)/(yMax-yMin))*(H-pad*1.6);
+  // grille + axes
+  ctx.strokeStyle='#2a3142';ctx.lineWidth=1;
+  for(let r=0;r<=2;r+=0.5){ctx.beginPath();ctx.moveTo(X(r),pad/2);ctx.lineTo(X(r),H-pad);ctx.stroke();}
+  ctx.strokeStyle='#3a4255';ctx.beginPath();ctx.moveTo(pad,Y(0));ctx.lineTo(W-pad*0.4,Y(0));ctx.stroke();
+  // zone non clippée [1-eps,1+eps]
+  ctx.fillStyle='rgba(52,211,153,.10)';
+  ctx.fillRect(X(1-eps),pad/2,X(1+eps)-X(1-eps),H-pad-pad/2);
+  ctx.strokeStyle='rgba(52,211,153,.5)';ctx.setLineDash([4,4]);
+  ctx.beginPath();ctx.moveTo(X(1-eps),pad/2);ctx.lineTo(X(1-eps),H-pad);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(X(1+eps),pad/2);ctx.lineTo(X(1+eps),H-pad);ctx.stroke();
+  ctx.setLineDash([]);
+  // courbe non clippée r*A (gris)
+  ctx.strokeStyle='#5a6377';ctx.lineWidth=1.5;ctx.beginPath();
+  for(let r=rMin;r<=rMax;r+=0.01){const v=r*A;const x=X(r),y=Y(v);r===rMin?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+  ctx.stroke();
+  // courbe L^CLIP (objectif PPO)
+  ctx.lineWidth=3;ctx.beginPath();
+  for(let r=rMin;r<=rMax;r+=0.005){
+    const clipped=Math.max(1-eps,Math.min(1+eps,r))*A;
+    const v=Math.min(r*A,clipped);  // formule PPO (min)
+    const x=X(r),y=Y(v);r===rMin?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  }
+  ctx.strokeStyle=A>=0?'#34d399':'#f87171';ctx.stroke();
+  // marqueur r=1
+  ctx.fillStyle='#fbbf24';ctx.beginPath();ctx.arc(X(1),Y(A),4,0,7);ctx.fill();
+  // labels
+  ctx.fillStyle='#8b93a7';ctx.font='11px monospace';
+  ctx.fillText('r(θ)=0',X(0)-6,H-pad+16);ctx.fillText('1',X(1)-3,H-pad+16);ctx.fillText('2',X(2)-3,H-pad+16);
+  ctx.fillText('L^CLIP',W-pad*1.6,pad/2+4);
+  ctx.fillStyle='#5a6377';ctx.fillText('r·Â (non clippé)',pad+6,pad/2+4);
+ 
+  document.getElementById('epsClipV').textContent=eps.toFixed(2);
+  document.getElementById('advV').textContent=(A>=0?'+':'')+A.toFixed(1);
+  const txt=A>0
+    ? `Avantage positif : on veut augmenter la probabilité de l'action. Mais dès que r(θ) dépasse 1+${eps.toFixed(2)}, l'objectif est plafonné (plat) → la politique ne peut pas s'emballer.`
+    : A<0
+    ? `Avantage négatif : on veut diminuer la probabilité. L'objectif est plafonné en dessous de 1−${eps.toFixed(2)} → la mise à jour reste bornée même si l'action était mauvaise.`
+    : `Avantage ≈ 0 : l'action est neutre, l'objectif reste plat, peu de mise à jour.`;
+  document.getElementById('clipText').textContent=txt;
+}
+['epsClip','adv'].forEach(id=>document.getElementById(id).addEventListener('input',drawClip));
+ 
+/* ====================================================================
+   ONGLET 5 — REPLAY BUFFER & TARGET NETWORK
+   ==================================================================== */
+(function replayModule(){
+  const CAP=24, GAMMA=0.95, COPY_EVERY=8;
+  let buffer=[], stepN=0, loss=null, auto=false, rafId=null, acc=0, last=0;
+  const bufView=document.getElementById('bufView');
+  const boxes={env:'fbEnv',agent:'fbAgent',buf:'fbBuf',online:'fbOnline',target:'fbTarget',loss:'fbLoss'};
+  function flash(id){const el=document.getElementById(boxes[id]);el.classList.add('active');
+    setTimeout(()=>el.classList.remove('active'),350);}
+  function renderBuf(sampled){
+    bufView.innerHTML='';
+    buffer.forEach((t,i)=>{const c=document.createElement('div');c.className='buf-cell';
+      if(sampled&&sampled.includes(i))c.className+=' sampled';
+      if(i===buffer.length-1&&t.isNew)c.className+=' new';
+      c.textContent='r'+t.r;bufView.appendChild(c);});
+  }
+  function step(){
+    stepN++;
+    flash('env');flash('agent');
+    // nouvelle transition simulée
+    const r=(Math.random()*3-1)|0;  // récompense -1..1
+    buffer.push({r:r,isNew:true}); if(buffer.length>CAP)buffer.shift();
+    buffer.forEach((t,i)=>t.isNew=(i===buffer.length-1));
+    setTimeout(()=>flash('buf'),120);
+    document.getElementById('fbBufN').textContent=buffer.length+' transitions';
+    document.getElementById('rbCount').textContent=buffer.length;
+    document.getElementById('rbStepN').textContent=stepN;
+    // échantillonnage aléatoire d'un mini-batch
+    let sampled=[];
+    if(buffer.length>=4){
+      const idx=[...buffer.keys()];
+      for(let k=0;k<4;k++){sampled.push(idx.splice((Math.random()*idx.length)|0,1)[0]);}
+    }
+    renderBuf(sampled);
+    // calcul Q, y, loss (simulés mais cohérents)
+    setTimeout(()=>{
+      flash('online');flash('target');
+      const q=(Math.random()*2-0.5);
+      const rSample=buffer[sampled[0]]?buffer[sampled[0]].r:0;
+      const y=rSample+GAMMA*(Math.random()*1.5);
+      loss=Math.pow(q-y,2);
+      document.getElementById('fbQ').textContent='Q(s,a)='+q.toFixed(2);
+      document.getElementById('fbY').textContent='y='+y.toFixed(2);
+      setTimeout(()=>{flash('loss');
+        document.getElementById('fbL').textContent=loss.toFixed(3);
+        document.getElementById('rbLoss').textContent=loss.toFixed(3);},150);
+    },220);
+    // copie périodique online -> target
+    const copyEl=document.getElementById('rbCopy');
+    if(stepN%COPY_EVERY===0){copyEl.textContent='⟳ Copie périodique : Online → Target (étape '+stepN+')';
+      document.getElementById('fbTarget').classList.add('active');
+      setTimeout(()=>document.getElementById('fbTarget').classList.remove('active'),700);}
+    else{copyEl.textContent='Prochaine copie Online → Target dans '+(COPY_EVERY-stepN%COPY_EVERY)+' pas.';}
+  }
+  function reset(){buffer=[];stepN=0;loss=null;auto=false;
+    document.getElementById('rbAuto').textContent='▶ Auto (continu)';
+    renderBuf();document.getElementById('fbBufN').textContent='0 transitions';
+    document.getElementById('rbCount').textContent='0';document.getElementById('rbStepN').textContent='0';
+    document.getElementById('rbLoss').textContent='—';document.getElementById('fbQ').textContent='Q(s,a)=—';
+    document.getElementById('fbY').textContent='y=—';document.getElementById('fbL').textContent='—';
+    document.getElementById('rbCopy').textContent='';}
+  function loop(ts){if(!auto)return;if(!last)last=ts;acc+=ts-last;last=ts;
+    if(acc>=650){step();acc=0;}rafId=requestAnimationFrame(loop);}
+  document.getElementById('rbStep').onclick=step;
+  document.getElementById('rbAuto').onclick=e=>{auto=!auto;
+    e.target.textContent=auto?'⏸ Stop auto':'▶ Auto (continu)';
+    if(auto){last=0;rafId=requestAnimationFrame(loop);}};
+  document.getElementById('rbReset').onclick=reset;
+  reset();
+})();
+ 
+/* ====================================================================
+   ONGLET 6 — COMPARATIF : radar + arbre de décision
+   ==================================================================== */
+let radar=null;
+function initRadar(){
+  if(radar)return;
+  const ctx=document.getElementById('radar').getContext('2d');
+  radar=new Chart(ctx,{type:'radar',data:{
+    labels:['Stabilité','Sample efficiency','Actions continues','Simplicité','Performance'],
+    datasets:[
+      {label:'DQN',data:[6,7,2,8,7],borderColor:'#4f8ef7',backgroundColor:'rgba(79,142,247,.18)',borderWidth:2},
+      {label:'PPO',data:[9,5,9,6,9],borderColor:'#a78bfa',backgroundColor:'rgba(167,139,250,.18)',borderWidth:2},
+      {label:'SAC',data:[9,9,10,4,9],borderColor:'#34d399',backgroundColor:'rgba(52,211,153,.18)',borderWidth:2},
+    ]},options:{responsive:true,
+      scales:{r:{min:0,max:10,angleLines:{color:'#2a3142'},grid:{color:'#2a3142'},
+        pointLabels:{color:'#e6e9ef',font:{size:11}},ticks:{display:false,backdropColor:'transparent'}}},
+      plugins:{legend:{labels:{color:'#e6e9ef'}}}}});
+}
+// Arbre de décision
+(function treeModule(){
+  const tree={
+    start:{q:'Quel est l\'espace d\'actions ?',
+      opts:[['Continu','cont'],['Discret','disc']]},
+    cont:{q:'Quelle est la priorité ?',
+      opts:[['Stabilité / simplicité','r_ppo'],['Efficacité d\'échantillonnage','r_sac'],['Contrôle précis déterministe','r_td3']]},
+    disc:{q:'L\'environnement est-il complexe (besoin de robustesse) ?',
+      opts:[['Simple / classique','r_dqn'],['Complexe / multi-objectifs','r_ppo']]},
+  };
+  const results={
+    r_dqn:['DQN','#4f8ef7','Actions discrètes, value-based. Replay buffer + target network. Idéal pour Atari et jeux discrets.'],
+    r_ppo:['PPO','#a78bfa','Policy-based / actor-critic avec clipping. Stable, robuste, polyvalent (discret ET continu).'],
+    r_sac:['SAC','#34d399','Actor-critic off-policy avec entropie. Très efficace en échantillons, exploration robuste.'],
+    r_td3:['TD3','#fbbf24','Actor-critic déterministe (amélioration de DDPG). Contrôle continu précis et stable.'],
+  };
+  const qEl=document.getElementById('treeQ'),optsEl=document.getElementById('treeOpts'),
+    resEl=document.getElementById('treeRes'),restart=document.getElementById('treeRestart');
+  function show(node){
+    if(results[node]){
+      const r=results[node];resEl.className='tree-res show';
+      resEl.style.borderColor=r[1];
+      resEl.innerHTML=`<span class="tag" style="background:${r[1]}22;color:${r[1]}">Recommandation</span>
+        <h3 style="margin:8px 0 4px;color:${r[1]}">${r[0]}</h3><p>${r[2]}</p>`;
+      qEl.textContent='';optsEl.innerHTML='';restart.style.display='inline-block';return;
+    }
+    const n=tree[node];resEl.className='tree-res';qEl.textContent=n.q;optsEl.innerHTML='';
+    n.opts.forEach(o=>{const b=document.createElement('button');b.className='btn';b.textContent=o[0];
+      b.onclick=()=>show(o[1]);optsEl.appendChild(b);});
+  }
+  restart.onclick=()=>{restart.style.display='none';show('start');};
+  show('start');
+})();
+</script>
+</body>
+</html>
