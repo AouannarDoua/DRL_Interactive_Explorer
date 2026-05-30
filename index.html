@@ -3,410 +3,689 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DRL Interactive Explorer</title>
+<title>DRL-DOUA AOUANNAR</title>
+<link rel="icon" type="image/png" href="logo.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
 <style>
 /* ====================================================================
-   DRL INTERACTIVE EXPLORER — Feuille de style globale
-   Dark theme : bg #0d0f14 / surfaces #161a22
-   Accents : bleu #4f8ef7 / vert #34d399 / violet #a78bfa / amber #fbbf24
+   DRL INTERACTIVE EXPLORER v3 — Dark Dashboard
    ==================================================================== */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap');
+
 :root{
-  --bg:#0d0f14; --surface:#161a22; --surface2:#1c2230; --line:#2a3142;
-  --blue:#4f8ef7; --green:#34d399; --violet:#a78bfa; --amber:#fbbf24;
-  --red:#f87171; --text:#e6e9ef; --muted:#8b93a7;
+  /* Ta palette sombre personnalisée */
+  --bg:#0d0f14; 
+  --surface:#161a22; 
+  --surface2:#1c2230; 
+  --line:#2a3142; 
+  --line2:#3a4155;
+  --text:#e6e9ef; 
+  --muted:#8b93a7; 
+  --muted2:#6b7280;
+  
+  /* Accents avec variations pour les fonds/bordures */
+  --blue:#4f8ef7; --blue-bg:rgba(79,142,247,.12); --blue-border:rgba(79,142,247,.3);
+  --violet:#a78bfa; --violet-bg:rgba(167,139,250,.12); --violet-border:rgba(167,139,250,.3);
+  --amber:#fbbf24; --amber-bg:rgba(251,191,36,.12); --amber-border:rgba(251,191,36,.3);
+  --green:#34d399; --green-bg:rgba(52,211,153,.12); --green-border:rgba(52,211,153,.3);
+  --red:#f87171; --red-bg:rgba(248,113,113,.12); --red-border:rgba(248,113,113,.3);
+  
+  --shadow:0 4px 6px -1px rgba(0,0,0,.4), 0 2px 4px -2px rgba(0,0,0,.4);
+  --shadow-md:0 10px 15px -3px rgba(0,0,0,.5), 0 4px 6px -4px rgba(0,0,0,.5);
+  
   --mono:'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   --sans:'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --r:12px; --r-sm:8px; --r-lg:16px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.55;
-  -webkit-font-smoothing:antialiased;overflow-x:hidden}
-.mono{font-family:var(--mono)}
- 
-/* ---------- Barre d'onglets fixe ---------- */
-header{position:sticky;top:0;z-index:100;background:rgba(13,15,20,.9);
-  backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:10px;padding:10px 16px 0}
-.brand .dot{width:11px;height:11px;border-radius:50%;
-  background:linear-gradient(135deg,var(--blue),var(--violet));box-shadow:0 0 12px var(--blue)}
-.brand b{font-size:14px;letter-spacing:.5px}
-.brand span{color:var(--muted);font-size:11px;margin-left:auto;font-family:var(--mono)}
-nav{display:flex;gap:4px;padding:8px 12px;overflow-x:auto;scrollbar-width:none}
-nav::-webkit-scrollbar{display:none}
-.tab-btn{background:transparent;border:1px solid transparent;color:var(--muted);
-  font-family:var(--sans);font-size:13px;font-weight:600;padding:8px 14px;border-radius:9px;
-  cursor:pointer;white-space:nowrap;transition:.18s;display:flex;align-items:center;gap:7px}
-.tab-btn:hover{color:var(--text);background:var(--surface)}
-.tab-btn.active{color:#fff;background:var(--surface2);border-color:var(--line)}
-.tab-btn .ic{width:7px;height:7px;border-radius:50%;background:var(--muted)}
-.tab-btn.active .ic{background:var(--blue);box-shadow:0 0 8px var(--blue)}
- 
-/* ---------- Layout sections ---------- */
-main{max-width:1180px;margin:0 auto;padding:26px 16px 80px}
-.section{display:none;animation:fade .4s ease}
-.section.active{display:block}
-@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-h1{font-size:clamp(28px,5vw,46px);font-weight:800;letter-spacing:-1px;line-height:1.05}
-h2{font-size:22px;font-weight:700;margin:34px 0 14px;display:flex;align-items:center;gap:10px}
-h2::before{content:"";width:4px;height:20px;border-radius:3px;background:var(--blue)}
-h3{font-size:16px;font-weight:700;margin-bottom:8px}
-p{color:var(--muted)}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px}
-.grid{display:grid;gap:16px}
-.tag{display:inline-block;font-family:var(--mono);font-size:10px;font-weight:700;
-  padding:3px 9px;border-radius:20px;text-transform:uppercase;letter-spacing:.8px}
-.t-blue{background:rgba(79,142,247,.16);color:var(--blue)}
-.t-green{background:rgba(52,211,153,.16);color:var(--green)}
-.t-violet{background:rgba(167,139,250,.16);color:var(--violet)}
-.t-amber{background:rgba(251,191,36,.16);color:var(--amber)}
-.btn{background:var(--surface2);border:1px solid var(--line);color:var(--text);
-  font-family:var(--sans);font-weight:600;font-size:13px;padding:9px 16px;border-radius:9px;
-  cursor:pointer;transition:.15s}
-.btn:hover{border-color:var(--blue);color:#fff}
-.btn.primary{background:var(--blue);border-color:var(--blue);color:#06101f}
-.btn.primary:hover{filter:brightness(1.1)}
-.btn.green{background:var(--green);border-color:var(--green);color:#062012}
-.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
-.stat{background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:10px 14px}
-.stat .lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
-.stat .val{font-family:var(--mono);font-size:20px;font-weight:700;margin-top:2px}
-canvas{display:block;max-width:100%}
-.help{font-size:13px;color:var(--muted);margin-top:6px}
-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
-th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
-th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.6px;font-weight:700}
-td{color:var(--text)}
-tr:hover td{background:var(--surface2)}
- 
-/* ---------- Onglet 1 : Accueil ---------- */
-.hero{text-align:center;padding:30px 0 10px}
-.hero .sub{color:var(--muted);font-size:16px;margin-top:12px;font-family:var(--mono)}
-.fam-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:24px}
-.fam{cursor:pointer;transition:.2s;position:relative;overflow:hidden}
-.fam:hover{transform:translateY(-4px);border-color:var(--blue)}
-.fam::after{content:"→ explorer";position:absolute;bottom:14px;right:16px;font-size:11px;
-  color:var(--muted);font-family:var(--mono);opacity:0;transition:.2s}
-.fam:hover::after{opacity:1}
-.fam h3{margin:12px 0 6px;font-size:18px}
- 
-/* MDP diagram */
-.mdp{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;
-  padding:24px 10px}
-.mdp-node{background:var(--surface2);border:1px solid var(--line);border-radius:12px;
-  padding:14px 18px;text-align:center;min-width:96px;position:relative}
-.mdp-node .nm{font-weight:700;font-size:14px}
-.mdp-node .ds{font-size:10px;color:var(--muted);margin-top:2px}
-.mdp-node.n-blue{border-color:var(--blue)}.mdp-node.n-green{border-color:var(--green)}
-.mdp-node.n-violet{border-color:var(--violet)}.mdp-node.n-amber{border-color:var(--amber)}
-.mdp-arrow{font-family:var(--mono);color:var(--blue);font-size:22px;animation:pulse 1.6s infinite}
-@keyframes pulse{0%,100%{opacity:.35;transform:translateX(0)}50%{opacity:1;transform:translateX(3px)}}
-.mdp-loop{text-align:center;color:var(--violet);font-size:12px;font-family:var(--mono);
-  width:100%;margin-top:10px}
- 
-/* gauges */
-.gauge-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:6px}
-.gauge{text-align:center}
-.gauge .ring{position:relative;width:100px;height:100px;margin:0 auto 8px}
-.bar-meter{height:8px;background:var(--surface2);border-radius:6px;overflow:hidden;margin:6px 0}
-.bar-meter i{display:block;height:100%;border-radius:6px;transition:width 1s ease}
- 
-/* ---------- Snake / panneaux ---------- */
-.lab{display:grid;grid-template-columns:minmax(0,420px) 1fr;gap:20px;align-items:start}
-@media(max-width:820px){.lab{grid-template-columns:1fr}}
-.qbar{margin:7px 0}
-.qbar .top{display:flex;justify-content:space-between;font-size:12px;font-family:var(--mono)}
-.qbar .track{height:14px;background:var(--surface2);border-radius:7px;overflow:hidden;margin-top:3px}
-.qbar .fill{height:100%;border-radius:7px;transition:width .15s linear}
-.eps-track{height:10px;background:var(--surface2);border-radius:6px;overflow:hidden}
-.eps-track i{display:block;height:100%;background:linear-gradient(90deg,var(--amber),var(--red));
-  border-radius:6px;transition:width .3s}
- 
-/* accordéon */
-.acc{border:1px solid var(--line);border-radius:11px;overflow:hidden;margin-top:8px}
-.acc-item+.acc-item{border-top:1px solid var(--line)}
-.acc-head{padding:13px 16px;cursor:pointer;display:flex;gap:12px;align-items:center;
-  font-weight:600;font-size:14px;user-select:none}
-.acc-head .num{font-family:var(--mono);color:var(--blue);font-size:12px;
-  background:var(--surface2);border-radius:6px;padding:2px 8px}
-.acc-head:hover{background:var(--surface2)}
-.acc-body{max-height:0;overflow:hidden;transition:max-height .3s ease;padding:0 16px}
-.acc-body p{padding:0 0 14px}
-.acc-item.open .acc-body{max-height:240px}
-.acc-item.open .acc-head .num{background:var(--blue);color:#06101f}
- 
-/* race grids */
-.race-wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-@media(max-width:720px){.race-wrap{grid-template-columns:1fr}}
-.race-cell{text-align:center}
-.race-cell h3{font-size:14px;margin-bottom:6px}
- 
-/* PPO */
-.ppo-steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.ppo-step{background:var(--surface2);border:1px solid var(--line);border-radius:10px;
-  padding:11px 12px;font-size:12px;transition:.25s;opacity:.45}
-.ppo-step.on{opacity:1;border-color:var(--green);box-shadow:0 0 0 1px var(--green) inset}
-.ppo-step .n{font-family:var(--mono);color:var(--green);font-weight:700;font-size:11px}
-.slider-row{display:flex;align-items:center;gap:12px;margin:10px 0}
-.slider-row label{font-size:13px;min-width:120px;font-family:var(--mono)}
-input[type=range]{flex:1;accent-color:var(--blue);height:4px}
-.formula{font-family:var(--mono);font-size:15px;background:var(--surface2);
-  border:1px solid var(--line);border-radius:11px;padding:18px;text-align:center;line-height:2.1;
-  flex-wrap:wrap}
-.term{cursor:pointer;padding:3px 6px;border-radius:6px;transition:.15s;border:1px solid transparent}
-.term:hover{background:var(--surface)}
-.term.sel{background:var(--blue);color:#06101f;border-color:var(--blue)}
- 
-/* Replay buffer */
-.buf{display:flex;gap:5px;flex-wrap:wrap;min-height:46px;padding:10px;background:var(--surface2);
-  border-radius:10px;border:1px solid var(--line)}
-.buf-cell{width:40px;height:30px;border-radius:6px;background:var(--bg);border:1px solid var(--line);
-  display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:10px;
-  color:var(--muted);transition:.25s}
-.buf-cell.new{animation:popin .4s ease;border-color:var(--green);color:var(--green)}
-.buf-cell.sampled{background:var(--blue);color:#06101f;border-color:var(--blue);transform:scale(1.12)}
-@keyframes popin{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
-.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
-.flow-box{background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:13px;
-  text-align:center;font-size:12px;transition:.2s}
-.flow-box.active{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber) inset}
-.flow-box .t{font-weight:700;font-size:13px;margin-bottom:3px}
-.flow-box .v{font-family:var(--mono);color:var(--blue);font-size:13px}
- 
-/* decision tree */
-.tree{margin-top:10px}
-.tree-q{font-weight:700;font-size:15px;margin-bottom:12px}
-.tree-opts{display:flex;gap:10px;flex-wrap:wrap}
-.tree-res{margin-top:14px;padding:16px;border-radius:12px;background:var(--surface2);
-  border:1px solid var(--green);display:none}
-.tree-res.show{display:block;animation:fade .3s}
- 
-.keys{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
-.key-card{border-radius:14px;padding:18px;border:1px solid}
-.k-blue{background:rgba(79,142,247,.08);border-color:rgba(79,142,247,.4)}
-.k-green{background:rgba(52,211,153,.08);border-color:rgba(52,211,153,.4)}
-.k-violet{background:rgba(167,139,250,.08);border-color:rgba(167,139,250,.4)}
-.k-amber{background:rgba(251,191,36,.08);border-color:rgba(251,191,36,.4)}
-.key-card ul{list-style:none;font-size:13px;color:var(--muted)}
-.key-card li{padding:3px 0 3px 16px;position:relative}
-.key-card li::before{content:"▸";position:absolute;left:0;color:var(--blue)}
-.scroll-x{overflow-x:auto}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.6;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;font-size:14px}
 
-/* ---------- Sections de cours théoriques ---------- */
-.course{background:#1a1f2e;border-left:4px solid var(--blue);border-radius:12px;
-  padding:22px 24px;margin:20px 0}
-.course.c-blue{border-left-color:var(--blue)}
+/* ---- Scroll progress ---- */
+#topBar{position:fixed;top:0;left:0;right:0;height:3px;z-index:9999;
+  background:linear-gradient(90deg,var(--blue),var(--violet));transform-origin:left;transform:scaleX(0);
+  transition:transform .2s}
+
+/* ---- Header ---- */
+header{position:sticky;top:0;z-index:200;background:rgba(13,15,20,.90);
+  backdrop-filter:blur(12px);border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+.brand-row{display:flex;align-items:center;gap:12px;padding:10px 20px 0}
+.brand-logo{width:28px;height:28px;border-radius:8px;
+  background:transparent;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.brand-logo img {width: 100%; height: 100%; object-fit: contain; border-radius: 8px;}
+.brand-name{font-weight:800;font-size:15px;letter-spacing:-.4px}
+.brand-ver{font-family:var(--mono);font-size:10px;color:var(--muted);
+  background:var(--surface2);border:1px solid var(--line);border-radius:20px;padding:2px 8px;margin-left:4px}
+.live-pill{display:inline-flex;align-items:center;gap:5px;margin-left:auto;
+  background:var(--red-bg);border:1px solid var(--red-border);border-radius:20px;
+  padding:3px 10px;font-family:var(--mono);font-size:10px;font-weight:700;color:var(--red)}
+.live-pill .dot{width:6px;height:6px;border-radius:50%;background:var(--red);animation:blinkRed 1.2s infinite}
+@keyframes blinkRed{0%,100%{opacity:1}50%{opacity:.3}}
+
+nav{display:flex;gap:2px;padding:8px 14px;overflow-x:auto;scrollbar-width:none;position:relative}
+nav::-webkit-scrollbar{display:none}
+.tb{background:none;border:1px solid transparent;color:var(--muted);font-family:var(--sans);
+  font-size:12px;font-weight:600;padding:7px 13px;border-radius:var(--r-sm);
+  cursor:pointer;white-space:nowrap;transition:.15s;display:flex;align-items:center;gap:6px}
+.tb:hover{color:var(--text);background:var(--surface2)}
+.tb.active{color:var(--blue);background:var(--blue-bg);border-color:var(--blue-border)}
+.tb .dot{width:6px;height:6px;border-radius:50%;background:var(--line2);transition:.15s}
+.tb.active .dot{background:var(--blue)}
+.quiz-tb{margin-left:4px;background:var(--amber-bg);border:1px solid var(--amber-border);
+  color:var(--amber);font-family:var(--sans);font-size:12px;font-weight:700;
+  padding:7px 13px;border-radius:var(--r-sm);cursor:pointer;white-space:nowrap;transition:.15s}
+.quiz-tb:hover{filter:brightness(1.1)}
+.nav-line{position:absolute;bottom:0;left:0;height:2px;background:var(--blue);
+  border-radius:2px 2px 0 0;transition:left .25s,width .25s}
+
+/* ---- Layout ---- */
+main{max-width:1200px;margin:0 auto;padding:28px 20px 120px}
+.section{display:none;animation:fadeUp .3s ease}
+.section.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* ---- Typography ---- */
+h1{font-size:clamp(26px,4vw,40px);font-weight:800;letter-spacing:-1px;line-height:1.1}
+h2{font-size:18px;font-weight:700;margin:32px 0 14px;display:flex;align-items:center;gap:9px;
+  letter-spacing:-.3px}
+h2::before{content:"";width:3px;height:18px;border-radius:3px;background:var(--blue);flex-shrink:0}
+h3{font-size:15px;font-weight:700;margin-bottom:6px}
+p{color:var(--muted);font-size:13.5px;line-height:1.65}
+
+/* ---- Cards ---- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+  padding:18px;box-shadow:var(--shadow)}
+.grid{display:grid;gap:14px}
+.tag{display:inline-block;font-family:var(--mono);font-size:10px;font-weight:700;
+  padding:2px 8px;border-radius:20px;text-transform:uppercase;letter-spacing:.8px}
+.t-blue{background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-border)}
+.t-green{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border)}
+.t-violet{background:var(--violet-bg);color:var(--violet);border:1px solid var(--violet-border)}
+.t-amber{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-border)}
+.t-red{background:var(--red-bg);color:var(--red);border:1px solid var(--red-border)}
+.btn{background:var(--surface2);border:1px solid var(--line2);color:var(--text);
+  font-family:var(--sans);font-weight:600;font-size:12px;padding:8px 14px;border-radius:var(--r-sm);
+  cursor:pointer;transition:.15s;box-shadow:var(--shadow)}
+.btn:hover{border-color:var(--blue);color:#fff;box-shadow:var(--shadow-md)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#000}
+.btn.primary:hover{filter:brightness(1.15)}
+.btn.green{background:var(--green);border-color:var(--green);color:#000}
+.btn.green:hover{filter:brightness(1.15)}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.stat{background:var(--surface2);border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 14px}
+.stat .lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;font-family:var(--mono)}
+.stat .val{font-family:var(--mono);font-size:20px;font-weight:700;margin-top:3px;color:var(--text)}
+canvas{display:block;max-width:100%}
+.help{font-size:12px;color:var(--muted2);margin-top:8px}
+
+/* ---- Tables ---- */
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.7px;font-family:var(--mono);font-weight:700;background:var(--surface2)}
+td{color:var(--text)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--surface2)}
+
+/* ====================================================================
+   HERO + ACCUEIL
+   ==================================================================== */
+.hero{padding:32px 0 16px;text-align:center}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;background:var(--blue-bg);
+  border:1px solid var(--blue-border);border-radius:20px;padding:4px 12px;margin-bottom:14px;
+  font-size:11px;font-weight:700;color:var(--blue);font-family:var(--mono)}
+.hero h1{margin-bottom:10px}
+.hero .sub{color:var(--muted);font-size:14px;font-family:var(--mono)}
+.fam-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:22px}
+.fam{cursor:pointer;transition:transform .25s,box-shadow .25s,border-color .25s;
+  border-radius:var(--r-lg);padding:20px}
+.fam:hover{transform:translateY(-4px);box-shadow:var(--shadow-md)}
+.fam[data-go="snake"]:hover{border-color:var(--blue)}
+.fam[data-go="ppo"]:hover{border-color:var(--violet)}
+.fam[data-go="race"]:hover{border-color:var(--green)}
+.fam h3{margin:10px 0 5px;font-size:16px}
+.fam-icon{font-size:28px;margin-bottom:2px}
+
+/* ---- Gauge bars ---- */
+.gauge-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px}
+.bar-meter{height:7px;background:var(--surface2);border-radius:6px;overflow:hidden;margin:5px 0}
+.bar-meter i{display:block;height:100%;border-radius:6px;transition:width 1.2s cubic-bezier(.4,0,.2,1)}
+
+/* ---- MDP diagram ---- */
+.mdp{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;padding:20px 10px}
+.mdp-node{background:var(--surface2);border:1px solid var(--line2);border-radius:var(--r);
+  padding:12px 16px;text-align:center;min-width:90px;transition:.2s}
+.mdp-node:hover{transform:scale(1.04);box-shadow:var(--shadow-md)}
+.mdp-node .nm{font-weight:700;font-size:13px}
+.mdp-node .ds{font-size:10px;color:var(--muted);margin-top:2px;font-family:var(--mono)}
+.mdp-node.n-blue{border-color:var(--blue-border);background:var(--blue-bg)}
+.mdp-node.n-green{border-color:var(--green-border);background:var(--green-bg)}
+.mdp-node.n-violet{border-color:var(--violet-border);background:var(--violet-bg)}
+.mdp-node.n-amber{border-color:var(--amber-border);background:var(--amber-bg)}
+.mdp-arrow{color:var(--blue);font-size:18px;font-family:var(--mono);animation:arrowPulse 1.5s infinite}
+@keyframes arrowPulse{0%,100%{opacity:.4;transform:translateX(0)}50%{opacity:1;transform:translateX(3px)}}
+.mdp-loop{width:100%;text-align:center;font-size:11px;font-family:var(--mono);color:var(--violet);margin-top:8px}
+
+/* ====================================================================
+   SNAKE DQN
+   ==================================================================== */
+.lab{display:grid;grid-template-columns:minmax(0,400px) 1fr;gap:18px;align-items:start}
+@media(max-width:820px){.lab{grid-template-columns:1fr}}
+.qbar{margin:6px 0}
+.qbar .top{display:flex;justify-content:space-between;font-size:11px;font-family:var(--mono);margin-bottom:3px}
+.qbar .track{height:12px;background:var(--surface2);border-radius:6px;overflow:hidden}
+.qbar .fill{height:100%;border-radius:6px;transition:width .18s linear}
+.eps-bar{height:8px;background:var(--surface2);border-radius:6px;overflow:hidden;margin-top:4px}
+.eps-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--amber),var(--red));border-radius:6px;transition:width .3s}
+
+/* Neural Network Visualizer */
+#nnCanvas{border-radius:var(--r);border:1px solid var(--line);background:var(--surface2)}
+
+/* ====================================================================
+   RACE / FINANCIAL RISK SIMULATION
+   ==================================================================== */
+.race-header{background:linear-gradient(135deg,var(--surface2),var(--blue-bg));
+  border:1px solid var(--blue-border);border-radius:var(--r-lg);padding:18px 22px;margin-bottom:18px}
+.race-header h2{margin:0 0 4px;color:var(--blue)}
+.race-header p{margin:0;font-size:12px}
+.race-layout{display:grid;grid-template-columns:1fr 320px;gap:18px}
+@media(max-width:900px){.race-layout{grid-template-columns:1fr}}
+.race-grid-wrap{position:relative}
+.agents-bar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.agent-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+.agent-card .name{font-weight:700;font-size:13px;margin-bottom:6px}
+.agent-score{font-family:var(--mono);font-size:22px;font-weight:700}
+.agent-ep{font-size:11px;color:var(--muted);font-family:var(--mono)}
+
+/* ====================================================================
+   TERMINAL LOG SYSTEM
+   ==================================================================== */
+#terminal{background:#080b12;border:1px solid var(--line);border-radius:var(--r-lg);
+  overflow:hidden;margin-top:18px;box-shadow:var(--shadow-md)}
+.term-header{background:var(--surface2);border-bottom:1px solid var(--line);padding:10px 16px;
+  display:flex;align-items:center;gap:8px}
+.term-dots{display:flex;gap:5px}
+.term-dot{width:10px;height:10px;border-radius:50%}
+.term-title{font-family:var(--mono);font-size:11px;color:var(--muted);margin-left:8px}
+#termBody{height:180px;overflow-y:auto;padding:10px 14px;font-family:var(--mono);font-size:11px;line-height:1.7;
+  scrollbar-width:thin;scrollbar-color:var(--line) var(--bg)}
+#termBody::-webkit-scrollbar{width:4px}
+#termBody::-webkit-scrollbar-track{background:var(--bg)}
+#termBody::-webkit-scrollbar-thumb{background:var(--line);border-radius:2px}
+.log-line{display:block;animation:logIn .15s ease}
+@keyframes logIn{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+.log-epoch{color:var(--green)}
+.log-alert{color:var(--red)}
+.log-info{color:var(--blue)}
+.log-train{color:var(--amber)}
+.log-time{color:var(--muted2);margin-right:6px}
+.log-system{color:var(--muted)}
+
+/* ====================================================================
+   HYPERPARAMETER SANDBOX
+   ==================================================================== */
+.sandbox{background:var(--surface2);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px}
+.sandbox h3{margin-bottom:14px;font-size:14px;display:flex;align-items:center;gap:7px}
+.slider-row{display:flex;align-items:center;gap:10px;margin:10px 0;padding:10px 12px;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm)}
+.slider-row label{font-size:12px;min-width:90px;font-family:var(--mono);color:var(--text);font-weight:600}
+.slider-row input[type=range]{flex:1;accent-color:var(--blue);height:4px;cursor:pointer}
+.slider-val{font-family:var(--mono);font-size:13px;font-weight:700;min-width:44px;
+  text-align:right;color:var(--blue)}
+
+/* ====================================================================
+   PPO SECTION
+   ==================================================================== */
+.ppo-steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.ppo-step{background:var(--surface2);border:1px solid var(--line);border-radius:var(--r-sm);
+  padding:10px 12px;font-size:11.5px;transition:.25s;opacity:.4;cursor:default}
+.ppo-step.on{opacity:1;border-color:var(--green-border);background:var(--green-bg);
+  box-shadow:0 0 0 1px var(--green-border) inset}
+.ppo-step .n{font-family:var(--mono);color:var(--green);font-weight:700;font-size:10px;margin-bottom:3px}
+
+.formula{font-family:var(--mono);font-size:14px;background:var(--surface2);
+  border:1px solid var(--line);border-radius:var(--r);padding:16px;text-align:center;line-height:2.2}
+.term{cursor:pointer;padding:2px 6px;border-radius:5px;transition:.15s;border:1px solid transparent}
+.term:hover{background:var(--blue-bg);border-color:var(--blue-border)}
+.term.sel{background:var(--blue);color:#06101f;border-color:var(--blue)}
+
+/* ====================================================================
+   REPLAY BUFFER
+   ==================================================================== */
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:14px 0}
+.flow-box{background:var(--surface2);border:1px solid var(--line);border-radius:var(--r-sm);
+  padding:12px;text-align:center;transition:.25s}
+.flow-box.active{border-color:var(--amber-border);background:var(--amber-bg);
+  box-shadow:0 0 0 1px var(--amber-border) inset}
+.flow-box .t{font-weight:700;font-size:12px;margin-bottom:3px}
+.flow-box .v{font-family:var(--mono);color:var(--blue);font-size:12px}
+.buf{display:flex;gap:5px;flex-wrap:wrap;min-height:46px;padding:10px;
+  background:var(--surface2);border-radius:var(--r-sm);border:1px solid var(--line)}
+.buf-cell{width:38px;height:28px;border-radius:5px;background:var(--surface);
+  border:1px solid var(--line);display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:10px;color:var(--muted);transition:.2s}
+.buf-cell.new{animation:popIn .35s ease;border-color:var(--green-border);color:var(--green)}
+.buf-cell.sampled{background:var(--blue);color:#06101f;border-color:var(--blue);transform:scale(1.1)}
+@keyframes popIn{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* ====================================================================
+   COURSES / THEORY BLOCKS
+   ==================================================================== */
+.course{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--blue);
+  border-radius:var(--r);padding:18px 20px;margin:16px 0}
 .course.c-violet{border-left-color:var(--violet)}
 .course.c-green{border-left-color:var(--green)}
 .course.c-amber{border-left-color:var(--amber)}
-.course h3{font-size:17px;margin-bottom:12px;display:flex;align-items:center;gap:9px;color:#fff}
-.course h4{font-size:14px;margin:16px 0 6px;color:var(--text);font-weight:700}
-.course p{color:var(--muted);margin-bottom:10px;font-size:14px}
-.course ul{list-style:none;margin:8px 0 12px}
-.course li{padding:5px 0 5px 20px;position:relative;color:var(--muted);font-size:14px}
-.course li::before{content:"▸";position:absolute;left:0;color:var(--blue);font-weight:700}
+.course h3{font-size:15px;margin-bottom:10px}
+.course p{margin-bottom:8px}
+.course ul{list-style:none;margin:8px 0}
+.course li{padding:4px 0 4px 18px;position:relative;font-size:13px;color:var(--muted)}
+.course li::before{content:"›";position:absolute;left:0;color:var(--blue);font-weight:700;font-size:15px;line-height:1.4}
 .course.c-violet li::before{color:var(--violet)}
 .course.c-green li::before{color:var(--green)}
-.course.c-amber li::before{color:var(--amber)}
 .course li b{color:var(--text)}
-.fx{font-family:var(--mono);background:#0d0f14;border:1px solid var(--line);
-  border-radius:9px;padding:14px 16px;margin:12px 0;font-size:14px;color:var(--text);
+.fx{font-family:var(--mono);background:var(--bg);border:1px solid var(--line);
+  border-radius:var(--r-sm);padding:14px 16px;margin:10px 0;font-size:13px;color:var(--text);
   overflow-x:auto;line-height:1.9}
-.fx .hl{color:var(--blue)}
-.fx .hl-v{color:var(--violet)}
-.fx .hl-g{color:var(--green)}
-.fx .hl-a{color:var(--amber)}
-.fx .cm{color:var(--muted);font-size:12px}
-.schema{font-family:var(--mono);background:#0d0f14;border:1px solid var(--line);
-  border-radius:9px;padding:16px;margin:12px 0;font-size:13px;color:var(--text);
-  text-align:center;overflow-x:auto;line-height:2.2}
-.schema .ar{color:var(--blue);margin:0 8px;font-weight:700}
-.schema .bx{background:var(--surface2);border:1px solid var(--line);border-radius:7px;
-  padding:5px 11px;display:inline-block;margin:3px 0}
-.warn{background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.45);
-  border-radius:9px;padding:12px 15px;margin:12px 0;font-size:13.5px;color:#fde68a}
-.warn b{color:var(--amber)}
-.course table{margin-top:12px}
-.course table b{color:var(--text)}
-/* grille de cartes pédagogiques */
-.edu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;margin-top:8px}
-.edu-card{background:#1a1f2e;border-left:4px solid var(--line);border-radius:12px;padding:18px 20px}
-.edu-card.e-blue{border-left-color:var(--blue)}
-.edu-card.e-violet{border-left-color:var(--violet)}
-.edu-card.e-green{border-left-color:var(--green)}
-.edu-card.e-amber{border-left-color:var(--amber)}
-.edu-card.e-red{border-left-color:var(--red)}
-.edu-card h3{font-size:16px;margin-bottom:4px}
-.edu-card .fam-lbl{font-family:var(--mono);font-size:11px;color:var(--muted);
-  text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px;display:block}
-.edu-card ul{list-style:none}
-.edu-card li{padding:4px 0 4px 18px;position:relative;font-size:13.5px;color:var(--muted)}
-.edu-card li::before{content:"›";position:absolute;left:0;color:var(--muted);font-weight:700}
-.edu-card li b{color:var(--text)}
-.roadmap{display:flex;flex-direction:column;gap:10px;margin-top:8px}
-.rm-item{display:grid;grid-template-columns:120px 1fr;gap:14px;background:#1a1f2e;
-  border-left:4px solid var(--blue);border-radius:11px;padding:14px 18px;align-items:center}
-@media(max-width:640px){.rm-item{grid-template-columns:1fr;gap:4px}}
+.fx .hl{color:var(--blue);font-weight:600}
+.fx .hl-v{color:var(--violet);font-weight:600}
+.fx .hl-g{color:var(--green);font-weight:600}
+.fx .hl-a{color:var(--amber);font-weight:600}
+.fx .cm{color:var(--muted);font-size:11px}
+.schema{font-family:var(--mono);background:var(--bg);border:1px solid var(--line);
+  border-radius:var(--r-sm);padding:14px;margin:10px 0;font-size:12px;text-align:center;line-height:2.2}
+.schema .ar{color:var(--blue);margin:0 6px;font-weight:700}
+.schema .bx{background:var(--surface);border:1px solid var(--line2);border-radius:6px;
+  padding:4px 10px;display:inline-block;margin:2px 0;font-size:12px}
+.warn{background:var(--amber-bg);border:1px solid var(--amber-border);
+  border-radius:var(--r-sm);padding:10px 14px;margin:10px 0;font-size:12.5px;color:var(--amber)}
+.warn b{font-weight:700}
+.on-off-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.policy-card{border:1px solid var(--line);border-radius:var(--r);padding:16px;background:var(--surface)}
+.policy-card.on-policy{border-color:var(--violet-border);background:var(--violet-bg)}
+.policy-card.off-policy{border-color:var(--blue-border);background:var(--blue-bg)}
+.policy-card h4{font-size:13px;font-weight:700;margin-bottom:8px}
+.policy-card ul{list-style:none;font-size:12px;color:var(--muted)}
+.policy-card li{padding:3px 0 3px 14px;position:relative}
+.policy-card li::before{content:"•";position:absolute;left:0;font-weight:700}
+.on-policy li::before{color:var(--violet)}
+.off-policy li::before{color:var(--blue)}
+
+/* ====================================================================
+   ACCORDÉON
+   ==================================================================== */
+.acc{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-top:10px}
+.acc-item+.acc-item{border-top:1px solid var(--line)}
+.acc-head{padding:12px 16px;cursor:pointer;display:flex;gap:10px;align-items:center;
+  font-weight:600;font-size:13px;user-select:none;transition:.15s}
+.acc-head .num{font-family:var(--mono);color:var(--blue);font-size:11px;
+  background:var(--blue-bg);border:1px solid var(--blue-border);border-radius:5px;padding:1px 7px}
+.acc-head:hover{background:var(--surface2)}
+.acc-head .chev{margin-left:auto;color:var(--muted);transition:transform .25s;font-size:16px}
+.acc-body{max-height:0;overflow:hidden;transition:max-height .3s ease;padding:0 16px}
+.acc-body p{padding:0 0 12px;font-size:13px}
+.acc-item.open .acc-body{max-height:220px}
+.acc-item.open .acc-head .num{background:var(--blue);color:#06101f;border-color:var(--blue)}
+.acc-item.open .acc-head .chev{transform:rotate(180deg)}
+
+/* ====================================================================
+   COMPARE / TIMELINE
+   ==================================================================== */
+.timeline{display:flex;gap:0;overflow-x:auto;padding:22px 0;position:relative;scrollbar-width:none}
+.timeline::-webkit-scrollbar{display:none}
+.timeline::before{content:"";position:absolute;top:50%;left:5%;right:5%;height:2px;
+  background:linear-gradient(90deg,var(--blue),var(--violet),var(--green));opacity:.3}
+.tl-item{flex:1;min-width:110px;text-align:center;position:relative;z-index:1;cursor:pointer;padding:0 4px}
+.tl-dot{width:12px;height:12px;border-radius:50%;background:var(--surface);
+  border:2px solid var(--line2);margin:0 auto 8px;transition:.2s;position:relative;z-index:2}
+.tl-item:hover .tl-dot,.tl-item.tl-active .tl-dot{background:var(--blue);border-color:var(--blue);transform:scale(1.35)}
+.tl-year{font-family:var(--mono);font-size:10px;color:var(--muted);margin-bottom:3px}
+.tl-name{font-weight:700;font-size:12px}
+.tl-info{margin-top:14px;padding:14px;background:var(--surface2);border:1px solid var(--line);
+  border-radius:var(--r-sm);display:none;animation:fadeUp .25s ease}
+.tl-info.show{display:block}
+
+/* ---- Roadmap ---- */
+.roadmap{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.rm-item{display:grid;grid-template-columns:110px 1fr;gap:12px;background:var(--surface2);
+  border-left:3px solid var(--blue);border-radius:var(--r-sm);padding:12px 16px;align-items:center}
+@media(max-width:600px){.rm-item{grid-template-columns:1fr;gap:4px}}
 .rm-item.r-violet{border-left-color:var(--violet)}.rm-item.r-green{border-left-color:var(--green)}
 .rm-item.r-amber{border-left-color:var(--amber)}.rm-item.r-red{border-left-color:var(--red)}
-.rm-item .nm{font-weight:800;font-size:16px;color:#fff}
-.rm-item .ph{font-size:13px;color:var(--muted)}
+.rm-item .nm{font-weight:800;font-size:15px;color:var(--text)}
+.rm-item .ph{font-size:12px;color:var(--muted);line-height:1.5}
 .rm-item .ph b{color:var(--text)}
 .rm-item .ph .imp{color:var(--green)}.rm-item .ph .lim{color:var(--amber)}
+
+/* ---- Key cards ---- */
+.key-card{border-radius:var(--r-lg);padding:16px;border:1px solid}
+.k-blue{background:var(--blue-bg);border-color:var(--blue-border)}
+.k-green{background:var(--green-bg);border-color:var(--green-border)}
+.k-violet{background:var(--violet-bg);border-color:var(--violet-border)}
+.k-amber{background:var(--amber-bg);border-color:var(--amber-border)}
+.key-card ul{list-style:none;font-size:12px;color:var(--muted)}
+.key-card li{padding:3px 0 3px 14px;position:relative}
+.key-card li::before{content:"▸";position:absolute;left:0;color:var(--blue);font-size:11px}
+.k-violet li::before{color:var(--violet)}.k-green li::before{color:var(--green)}.k-amber li::before{color:var(--amber)}
+
+/* ---- Tree ---- */
+.tree-q{font-weight:700;font-size:14px;margin-bottom:12px;color:var(--text)}
+.tree-opts{display:flex;gap:8px;flex-wrap:wrap}
+.tree-res{margin-top:12px;padding:14px;border-radius:var(--r-sm);background:var(--surface2);
+  border:1px solid var(--green-border);display:none}
+.tree-res.show{display:block;animation:fadeUp .25s ease}
+
+/* ====================================================================
+   QUIZ OVERLAY
+   ==================================================================== */
+#quizOverlay{position:fixed;inset:0;background:rgba(13,15,20,.96);z-index:500;
+  display:none;align-items:center;justify-content:center;overflow-y:auto;
+  backdrop-filter:blur(8px)}
+#quizOverlay.show{display:flex}
+.quiz-wrap{max-width:640px;width:100%;padding:24px;margin:auto}
+.quiz-q{font-size:17px;font-weight:700;margin-bottom:18px;color:var(--text);line-height:1.4}
+.quiz-opt{display:block;width:100%;text-align:left;padding:12px 16px;margin:6px 0;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);
+  font-size:13px;font-family:var(--sans);color:var(--text);cursor:pointer;transition:.15s}
+.quiz-opt:hover{border-color:var(--blue);background:var(--blue-bg)}
+.quiz-opt.correct{border-color:var(--green)!important;background:var(--green-bg)!important;color:var(--green)}
+.quiz-opt.wrong{border-color:var(--red)!important;background:var(--red-bg)!important;color:var(--red)}
+.quiz-expl{margin-top:10px;padding:10px 14px;background:var(--surface2);border-radius:var(--r-sm);
+  font-size:12.5px;color:var(--muted);display:none}
+.quiz-expl.show{display:block}
+.quiz-num{font-family:var(--mono);color:var(--blue);font-size:12px;margin-bottom:6px}
+.quiz-score{text-align:center;padding:28px}
+.quiz-score .big{font-size:60px;font-weight:800;font-family:var(--mono);color:var(--blue)}
+
+/* ====================================================================
+   FOOTER
+   ==================================================================== */
+#footer{position:fixed;bottom:0;left:0;right:0;z-index:200;
+  background:rgba(13,15,20,.90);backdrop-filter:blur(10px);
+  border-top:1px solid var(--line);padding:9px 20px;
+  display:flex;align-items:center;gap:24px;justify-content:center;box-shadow:0 -1px 0 var(--line)}
+.foot-stat{display:flex;align-items:center;gap:7px;font-size:11px}
+.foot-stat .fl{font-family:var(--mono);color:var(--blue);font-weight:700;font-size:13px}
+.foot-stat .fn{color:var(--muted)}
+.scroll-x{overflow-x:auto}
+
+/* ---- Mini slides (PPO theory) ---- */
+.slide-wrap{position:relative}
+.slide-content{padding:16px;background:var(--surface2);border:1px solid var(--line);border-radius:var(--r);min-height:100px}
+.slide-nav{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+.slide-dots{display:flex;gap:5px}
+.slide-dot{width:7px;height:7px;border-radius:50%;background:var(--line2);transition:.2s;cursor:pointer}
+.slide-dot.active{background:var(--blue)}
+
+/* ---- Tooltips ---- */
+.has-tt{position:relative;cursor:help;border-bottom:1px dashed var(--blue);color:var(--blue)}
+.tt-box{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);
+  background:var(--text);color:var(--bg);border-radius:7px;padding:6px 10px;
+  font-size:11px;white-space:nowrap;z-index:999;pointer-events:none;
+  opacity:0;transition:opacity .15s;font-family:var(--sans);font-style:normal;
+  box-shadow:var(--shadow-md)}
+.has-tt:hover .tt-box{opacity:1}
+.tt-box::after{content:"";position:absolute;top:100%;left:50%;transform:translateX(-50%);
+  border:4px solid transparent;border-top-color:var(--text)}
+
+/* Edu grid */
+.edu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:10px}
+.edu-card{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--line2);
+  border-radius:var(--r);padding:16px}
+.edu-card.e-blue{border-left-color:var(--blue)}.edu-card.e-violet{border-left-color:var(--violet)}
+.edu-card.e-green{border-left-color:var(--green)}.edu-card.e-amber{border-left-color:var(--amber)}
+.edu-card h3{font-size:14px;margin-bottom:4px}
+.edu-card .fam-lbl{font-family:var(--mono);font-size:10px;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.6px;display:block;margin-bottom:10px}
+.edu-card ul{list-style:none;font-size:12px}
+.edu-card li{padding:3px 0 3px 14px;position:relative;color:var(--muted)}
+.edu-card li::before{content:"›";position:absolute;left:0;font-weight:700;font-size:14px;line-height:1.3}
+.edu-card.e-blue li::before{color:var(--blue)}.edu-card.e-violet li::before{color:var(--violet)}
+.edu-card.e-green li::before{color:var(--green)}
+.edu-card li b{color:var(--text)}
+
+/* ---- Micro fade-in on scroll ---- */
+.fade-in{opacity:0;transform:translateY(16px);transition:opacity .5s ease,transform .5s ease}
+.fade-in.visible{opacity:1;transform:none}
+
+/* Print */
+@media print{header,#footer,#topBar,#quizOverlay,.controls,.btn{display:none!important}
+  .section{display:block!important}#printSummary{display:block!important}}
+#printSummary{display:none}
 </style>
 </head>
 <body>
- 
-<!-- ===================== BARRE D'ONGLETS ===================== -->
+
+<div id="topBar"></div>
+
+<!-- ===================== HEADER ===================== -->
 <header>
-  <div class="brand">
-    <span class="dot"></span><b>DRL Interactive Explorer</b>
-    <span>Deep RL · v1.0</span>
+<div class="brand-row" style="display:flex; align-items:center; justify-content:center; width:100%; gap:12px;">
+  
+  <div class="brand-logo" style="background: transparent; width:50px; height:50px;">
+    <img src="logo.png" alt="Logo DRL"
+      style="width:100%; height:100%; object-fit:contain; border-radius:8px;">
   </div>
+
+</div>
   <nav id="nav">
-    <button class="tab-btn active" data-tab="home"><span class="ic"></span>Accueil</button>
-    <button class="tab-btn" data-tab="snake"><span class="ic"></span>Snake DQN</button>
-    <button class="tab-btn" data-tab="race"><span class="ic"></span>Race 3 Agents</button>
-    <button class="tab-btn" data-tab="ppo"><span class="ic"></span>PPO Clipping</button>
-    <button class="tab-btn" data-tab="replay"><span class="ic"></span>Replay Buffer</button>
-    <button class="tab-btn" data-tab="compare"><span class="ic"></span>Comparatif</button>
+    <button class="tb active" data-tab="home"><span class="dot"></span>Accueil</button>
+    <button class="tb" data-tab="snake"><span class="dot"></span>Snake DQN</button>
+    <button class="tb" data-tab="race"><span class="dot"></span>⚡ Financial Risk</button>
+    <button class="tb" data-tab="ppo"><span class="dot"></span>PPO Clipping</button>
+    <button class="tb" data-tab="replay"><span class="dot"></span>Replay Buffer</button>
+    <button class="tb" data-tab="compare"><span class="dot"></span>Comparatif</button>
+    <button class="quiz-tb" id="quizToggle">🎮 Quiz d'Entraînement</button>
+    <div class="nav-line" id="navLine"></div>
   </nav>
 </header>
- 
+
 <main>
- 
+
 <!-- ============================================================ -->
 <!-- ONGLET 1 — ACCUEIL                                           -->
 <!-- ============================================================ -->
 <section class="section active" id="home">
-  <div class="hero">
-    <h1>DRL Interactive Explorer</h1>
-    <div class="sub">Deep Reinforcement Learning — DQN · PPO · Actor-Critic</div>
-    <p style="max-width:620px;margin:16px auto 0">Un cours interactif : du RL classique au Deep RL.
-      Pourquoi des réseaux de neurones, comment fonctionne DQN, et comment les méthodes
-      policy-based et actor-critic comme PPO stabilisent l'apprentissage.</p>
+
+  <!-- HERO REDESIGN -->
+  <div style="position:relative;padding:48px 0 36px;text-align:center;overflow:hidden">
+    
+    <div style="position:absolute;top:-40px;left:50%;transform:translateX(-80%);width:320px;height:220px;
+      background:radial-gradient(ellipse,rgba(79,142,247,.18) 0%,transparent 70%);pointer-events:none;z-index:0"></div>
+    <div style="position:absolute;top:0;left:50%;transform:translateX(10%);width:260px;height:180px;
+      background:radial-gradient(ellipse,rgba(167,139,250,.14) 0%,transparent 70%);pointer-events:none;z-index:0"></div>
+
+    <div style="position:relative;z-index:1">
+
+      <div style="display:inline-flex;align-items:center;gap:7px;margin-bottom:20px;
+        background:var(--surface2);border:1px solid var(--line2);border-radius:24px;
+        padding:5px 14px 5px 8px">
+        <span style="display:flex;align-items:center;justify-content:center;width:22px;height:22px;
+          border-radius:50%;background:var(--blue-bg);border:1px solid var(--blue-border)">
+          <span style="width:7px;height:7px;border-radius:50%;background:var(--blue);
+            animation:blinkRed 1.4s infinite"></span>
+        </span>
+        <span style="font-family:var(--mono);font-size:10px;font-weight:700;color:var(--muted);
+          letter-spacing:.8px;text-transform:uppercase">Deep Reinforcement Learning</span>
+      </div>
+
+      <!-- ID typingTitle conservé pour le JS -->
+      <h1 id="typingTitle" style="font-size:clamp(32px,5.5vw,56px);font-weight:900;letter-spacing:-1.5px;
+        line-height:1.05;margin-bottom:16px;background:linear-gradient(135deg,#fff 30%,var(--blue) 70%,var(--violet) 100%);
+        -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">
+      </h1>
+
+      <p style="max-width:520px;margin:0 auto 28px;color:var(--muted);font-size:15px;line-height:1.65">
+        Du RL classique au Deep RL moderne. Explore DQN, PPO et Actor-Critic
+        à travers des simulations <span style="color:var(--text);font-weight:600">interactives en temps réel</span>.
+      </p>
+
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:0">
+        <button class="btn primary" onclick="goTab('snake')"
+          style="padding:10px 22px;font-size:13px;border-radius:10px;display:flex;align-items:center;gap:7px">
+          ▶ Lancer Snake DQN
+        </button>
+        <button class="btn" onclick="goTab('race')"
+          style="padding:10px 22px;font-size:13px;border-radius:10px;display:flex;align-items:center;gap:7px;
+          border-color:var(--green-border);color:var(--green)">
+          ⚡ Financial Risk
+        </button>
+        <button class="btn" onclick="document.getElementById('quizToggle').click()"
+          style="padding:10px 22px;font-size:13px;border-radius:10px;display:flex;align-items:center;gap:7px;
+          border-color:var(--amber-border);color:var(--amber)">
+          🎮 Quiz d'entraînement
+        </button>
+      </div>
+
+    </div>
   </div>
-  
-  <div style="background:#161a22;border-left:4px solid #4f8ef7;
-  border-radius:12px;padding:24px;margin:32px 0;">
-    <h2 style="color:#ffffff;font-size:18px;font-weight:600;
-    margin:0 0 16px 0;">📽️ Présentation — Extrait de cours</h2>
-    <div style="background:#0d0f14;border-radius:8px;overflow:hidden;">
-      <video src="cours_drl.mp4" controls width="100%"
-      style="display:block;border-radius:8px;">
-        <p style="color:#94a3b8;padding:24px;text-align:center;margin:0;">
-          Vidéo non disponible — placez le fichier
-          <code style="color:#4f8ef7;">cours_drl.mp4</code>
-          dans le même dossier que index.html
+
+  <!-- VIDEO BLOCK -->
+  <div style="background:var(--surface2);border:1px solid var(--blue-border);border-radius:var(--r-lg);
+    padding:0;overflow:hidden;margin-bottom:28px;position:relative" class="fade-in">
+    <div style="display:flex;align-items:center;gap:10px;padding:14px 20px;
+      border-bottom:1px solid var(--line);background:var(--surface)">
+      <div style="display:flex;gap:5px">
+        <div style="width:10px;height:10px;border-radius:50%;background:#ff5f57"></div>
+        <div style="width:10px;height:10px;border-radius:50%;background:#febc2e"></div>
+        <div style="width:10px;height:10px;border-radius:50%;background:#28c840"></div>
+      </div>
+      <span style="font-family:var(--mono);font-size:11px;color:var(--muted);margin-left:4px">
+        📽️ Pourquoi le Deep RL — Introduction
+      </span>
+      <span class="tag t-blue" style="margin-left:auto;font-size:9px">COURS</span>
+    </div>
+    <div style="background:var(--surface);padding:0">
+      <video src="cours_drl.mp4" controls width="100%" style="display:block">
+        <p style="color:var(--muted);padding:20px;text-align:center">
+          Vidéo non disponible — placez <code style="color:var(--blue)">cours_drl.mp4</code> dans le même dossier.
         </p>
       </video>
     </div>
+    <div style="padding:12px 20px;background:var(--surface2);border-top:1px solid var(--line)">
+      <p style="font-size:12px;color:var(--muted);margin:0">
+        Commence ici avant d'explorer les modules interactifs. Durée estimée : 10–15 min.
+      </p>
+    </div>
   </div>
- 
-  <div class="grid fam-grid">
+
+  <!-- FAMILLES -->
+  <div class="grid fam-grid fade-in">
     <div class="card fam" data-go="snake">
-      <span class="tag t-blue">Value-based</span>
-      <h3>DQN — Deep Q-Network</h3>
-      <p>Un réseau approxime Q(s,a). L'agent choisit argmax Q. Replay buffer + target network
-         stabilisent l'apprentissage. Actions discrètes.</p>
+      <div class="fam-icon">🔵</div>
+      <span class="tag t-blue">Value-based · Off-policy</span>
+      <h3 style="margin:10px 0 5px">DQN — Deep Q-Network</h3>
+      <p>Réseau approxime Q(s,a). Replay buffer + target network. Actions discrètes.</p>
     </div>
     <div class="card fam" data-go="ppo">
-      <span class="tag t-violet">Policy-based</span>
-      <h3>Policy Gradient & PPO</h3>
-      <p>Le réseau apprend directement π(a|s), une distribution sur les actions. PPO ajoute le
-         clipping pour éviter les mises à jour trop brutales.</p>
+      <div class="fam-icon">🟣</div>
+      <span class="tag t-violet">Policy-based · On-policy</span>
+      <h3 style="margin:10px 0 5px">Policy Gradient & PPO</h3>
+      <p>Le réseau apprend π(a|s). PPO ajoute le clipping pour des mises à jour stables.</p>
     </div>
     <div class="card fam" data-go="race">
-      <span class="tag t-green">Actor-Critic</span>
-      <h3>Actor-Critic — A2C/PPO</h3>
-      <p>Acteur = politique (choisit l'action), Critique = valeur (juge l'action). L'avantage
-         A = Q − V réduit la variance et guide la mise à jour.</p>
+      <div class="fam-icon">🟢</div>
+      <span class="tag t-green">Actor-Critic · Hybride</span>
+      <h3 style="margin:10px 0 5px">Actor-Critic — A2C/PPO</h3>
+      <p>Acteur = politique, Critique = valeur. Avantage A = Q − V réduit la variance.</p>
     </div>
   </div>
-  
-  <h2>Pourquoi le Deep RL ?</h2>
-  <div class="course c-blue">
+
+  <!-- ON-POLICY VS OFF-POLICY -->
+  <h2 class="fade-in">On-Policy vs Off-Policy</h2>
+  <div class="on-off-grid fade-in">
+    <div class="policy-card on-policy">
+      <h4 style="color:var(--violet)">🟣 On-Policy</h4>
+      <ul>
+        <li><b>PPO, A2C, REINFORCE</b></li>
+        <li>Apprend depuis les trajectoires courantes</li>
+        <li>Met à jour la politique directement</li>
+        <li>Données fraîches requises à chaque update</li>
+        <li>Stable mais moins efficace en échantillons</li>
+      </ul>
+    </div>
+    <div class="policy-card off-policy">
+      <h4 style="color:var(--blue)">🔵 Off-Policy</h4>
+      <ul>
+        <li><b>DQN, TD3, SAC</b></li>
+        <li>Apprend depuis un replay buffer</li>
+        <li>Réutilise les expériences passées</li>
+        <li>Plus efficace en nombre de transitions</li>
+        <li>Requiert un target network pour stabilité</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- POURQUOI DEEP RL -->
+  <h2 class="fade-in">Pourquoi le Deep RL ?</h2>
+  <div class="course fade-in">
     <h3>📚 La malédiction de la dimension</h3>
-    <p>Le RL classique stocke chaque valeur dans une <b>Q-table</b> : un tableau géant
-       indexant tous les couples (état, action). Sa taille croît avec le nombre d'états
-       multiplié par le nombre d'actions — ce qui devient vite ingérable.</p>
+    <p>Le RL classique stocke une <b style="color:var(--text)">Q-table</b> : un tableau indexant tous les couples (état, action).
+       Sa taille croît en <b style="color:var(--text)">O(|S|×|A|)</b> — ingérable pour les grands espaces.</p>
     <ul>
-      <li><b>Q-table</b> : coût mémoire en <b>O(|S|×|A|)</b> — il faut une case par couple.</li>
-      <li><b>Réseau de neurones</b> : coût en <b>O(θ)</b>, fixé par le nombre de paramètres,
-          indépendant du nombre d'états. Le réseau <i>généralise</i> entre états voisins.</li>
-    </ul>
-    <h4>Exemple concret</h4>
-    <ul>
-      <li><b>Taxi-v3</b> : 500 états discrets → une Q-table de 500×6 cases tient sans problème.</li>
-      <li><b>Atari (pixels)</b> : un écran ~ 256<sup>100&nbsp;000</sup> configurations possibles →
-          aucune table imaginable ne peut les stocker. Seul un réseau qui approxime Q(s,a)
-          rend la tâche faisable.</li>
+      <li><b>Taxi</b> : 500 états → Q-table de 500×6 cases, faisable.</li>
+      <li><b>Atari (pixels)</b> : ~256<sup>100 000</sup> configurations → seul un réseau peut généraliser.</li>
+      <li><b>Réseau de neurones</b> : coût O(θ) fixe, généralise entre états voisins.</li>
     </ul>
   </div>
 
-  <div class="course c-blue">
-    <h3>💡 Q-Table vs Réseau de neurones</h3>
-    <table>
-      <thead><tr><th>Critère</th><th>Q-Table (RL classique)</th><th>Réseau de neurones (Deep RL)</th></tr></thead>
-      <tbody>
-        <tr><td><b>Représentation</b></td><td>Tableau explicite Q(s,a)</td><td>Fonction paramétrée Q(s,a;θ)</td></tr>
-        <tr><td><b>Coût mémoire</b></td><td>O(|S|×|A|)</td><td>O(θ) — nombre de poids fixe</td></tr>
-        <tr><td><b>Grands espaces d'états</b></td><td>Impossible (explosion)</td><td>Adapté (généralisation)</td></tr>
-        <tr><td><b>États continus</b></td><td>Nécessite une discrétisation</td><td>Traités directement</td></tr>
-        <tr><td><b>Généralisation</b></td><td>Aucune (chaque case isolée)</td><td>Forte (états proches → valeurs proches)</td></tr>
-        <tr><td><b>Convergence</b></td><td>Garantie (sous conditions)</td><td>Approximative, demande replay + target</td></tr>
-      </tbody>
-    </table>
+  <div class="course fade-in">
+    <h3>💡 Q-Table vs Réseau</h3>
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr><th>Critère</th><th>Q-Table</th><th>Réseau (Deep RL)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><b>Coût mémoire</b></td><td>O(|S|×|A|)</td><td>O(θ) — poids fixe</td></tr>
+          <tr><td><b>Grands espaces</b></td><td>Impossible</td><td>Adapté (généralise)</td></tr>
+          <tr><td><b>Convergence</b></td><td>Garantie</td><td>Approximative (replay+target)</td></tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 
-  <div class="course c-violet">
-    <h3>⚡ Le retour cumulé actualisé Gₜ</h3>
-    <p>L'agent ne maximise pas la récompense immédiate, mais la <b>somme des récompenses futures</b>,
-       pondérée par un facteur d'actualisation γ.</p>
+  <div class="course c-violet fade-in">
+    <h3>⚡ Retour cumulé actualisé G<sub>t</sub></h3>
     <div class="fx">
-      Gₜ = rₜ + <span class="hl-v">γ</span>·rₜ₊₁ + <span class="hl-v">γ²</span>·rₜ₊₂ + <span class="hl-v">γ³</span>·rₜ₊₃ + … = ∑<sub>k≥0</sub> <span class="hl-v">γ</span><sup>k</sup>·rₜ₊ₖ
+      G<sub>t</sub> = r<sub>t</sub> + <span class="hl-v">γ</span>·r<sub>t+1</sub> +
+      <span class="hl-v">γ²</span>·r<sub>t+2</sub> + … =
+      ∑<sub>k≥0</sub> <span class="hl-v">γ<sup>k</sup></span>·r<sub>t+k</sub>
     </div>
-    <h4>Rôle de γ (gamma), avec 0 ≤ γ &lt; 1</h4>
     <ul>
-      <li><b>γ proche de 0</b> : agent <i>myope</i>, ne regarde que la récompense immédiate.</li>
-      <li><b>γ proche de 1</b> : agent <i>prévoyant</i>, valorise fortement les récompenses lointaines.</li>
-      <li>γ garantit aussi la <b>convergence</b> de la série : les termes lointains deviennent
-          négligeables, la somme reste finie.</li>
+      <li><b>γ proche de 0</b> : agent myope, récompense immédiate seulement.</li>
+      <li><b>γ proche de 1</b> : agent prévoyant, valorise les récompenses lointaines.</li>
     </ul>
   </div>
- 
-  <h2>Le cycle de décision (MDP)</h2>
-  <div class="card">
-    <div class="mdp">
-      <div class="mdp-node n-amber"><div class="nm">État s</div><div class="ds">observation</div></div>
-      <span class="mdp-arrow">→</span>
-      <div class="mdp-node n-blue"><div class="nm">Agent</div><div class="ds">politique π</div></div>
-      <span class="mdp-arrow">→</span>
-      <div class="mdp-node n-violet"><div class="nm">Action a</div><div class="ds">décision</div></div>
-      <span class="mdp-arrow">→</span>
-      <div class="mdp-node n-green"><div class="nm">Environnement</div><div class="ds">r, s'</div></div>
-      <div class="mdp-loop">↺ récompense r + nouvel état s' renvoyés à l'agent (boucle) — Gₜ = rₜ + γrₜ₊₁ + γ²rₜ₊₂ + …</div>
-    </div>
-    <p class="help">MDP = ⟨ S, A, P, R, γ ⟩. L'agent cherche une politique optimale qui maximise la
-      récompense cumulée actualisée par γ.</p>
+
+  <!-- MDP -->
+  <h2 class="fade-in">Cycle de décision (MDP)</h2>
+  <div class="card fade-in" style="text-align:center">
+    <video src="animation_mdp.mp4" autoplay loop muted controls playsinline
+      style="width:100%;max-width:700px;border-radius:var(--r-sm);border:1px solid var(--line);margin-bottom:12px">
+    </video>
+    <p class="help">MDP = ⟨ S, A, P, R, γ ⟩. L'agent cherche π* maximisant la récompense cumulée.</p>
   </div>
- 
-  <h2>Profil comparatif des 3 familles</h2>
-  <div class="card">
+
+  <!-- GAUGES -->
+  <h2 class="fade-in">Profil comparatif des 3 familles</h2>
+  <div class="card fade-in">
     <div class="gauge-row" id="famGauges"></div>
-    <p class="help">Estimations qualitatives sur 3 critères. Value-based brille en stabilité sur le
-      discret ; policy-based gère le continu ; actor-critic offre le meilleur compromis.</p>
+    <p class="help" style="margin-top:12px">
+      Estimations qualitatives. Value-based brille sur le discret ; Actor-Critic offre le meilleur compromis.
+    </p>
   </div>
+
 </section>
- 
+
 <!-- ============================================================ -->
 <!-- ONGLET 2 — SNAKE DQN                                         -->
 <!-- ============================================================ -->
 <section class="section" id="snake">
-  <h1 style="font-size:30px">Snake DQN — simulation live</h1>
-  <p>Un agent DQN simulé joue au Snake avec une stratégie ε-greedy : il explore beaucoup au début
-     (ε≈1), puis exploite les actions à forte Q-value (ε→0.01).</p>
- 
+  <h1 style="font-size:28px">Snake DQN — simulation live</h1>
+  <p>Agent DQN simulé avec stratégie ε-greedy. Explore beaucoup au début (ε≈1), puis exploite (ε→0.01).</p>
+
   <div class="lab" style="margin-top:18px">
     <div class="card" style="padding:14px">
       <canvas id="snakeCv" width="400" height="400"
@@ -418,545 +697,627 @@ input[type=range]{flex:1;accent-color:var(--blue);height:4px}
         <button class="btn" id="snSpeed">Vitesse ×1</button>
       </div>
     </div>
- 
+
+      <!-- Neural Network Visualizer -->
+      <div class="card" style="margin-top:14px">
+        <h3 style="margin-bottom:10px">🧠 Neural Network — Live Activations</h3>
+        <canvas id="nnCanvas" width="400" height="180" style="width:100%"></canvas>
+        <p class="help">Les neurones s'illuminent selon l'action choisie. Opacité = probabilité.</p>
+      </div>
+    </div>
+
     <div>
       <div class="card">
         <h3>Q-values (sortie réseau)</h3>
         <div id="qbars"></div>
         <p class="help" id="qpick">Action choisie : —</p>
       </div>
- 
-      <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:14px">
+
+      <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:12px">
         <div class="stat"><div class="lbl">Épisode</div><div class="val" id="snEp">0</div></div>
         <div class="stat"><div class="lbl">Score</div><div class="val" id="snScore">0</div></div>
       </div>
- 
-      <div class="card" style="margin-top:14px">
-        <div class="qbar"><div class="top"><span>Epsilon ε (exploration)</span>
-          <span id="epsVal" class="mono">1.000</span></div>
-          <div class="eps-track"><i id="epsBar" style="width:100%"></i></div></div>
-        <h3 style="margin-top:14px;font-size:13px">Historique des scores</h3>
-        <canvas id="spark" width="320" height="60" style="width:100%"></canvas>
+
+      <div class="card" style="margin-top:12px">
+        <div style="display:flex;justify-content:space-between;font-size:11px;font-family:var(--mono);margin-bottom:3px">
+          <span>Epsilon ε (exploration)</span><span id="epsVal">1.000</span>
+        </div>
+        <div class="eps-bar"><i id="epsBar" style="width:100%"></i></div>
+        <h3 style="margin:12px 0 6px;font-size:12px">Historique des scores</h3>
+        <canvas id="spark" width="320" height="58" style="width:100%"></canvas>
+      </div>
+
+      <!-- Hyperparameter Sandbox -->
+      <div class="sandbox" style="margin-top:12px">
+        <h3>⚙️ Hyperparameter Sandbox
+          <span class="tag t-amber" style="font-size:9px">LIVE</span></h3>
+        <div class="slider-row">
+          <label>γ (gamma)</label>
+          <input type="range" id="slGamma" min="0.1" max="0.99" step="0.01" value="0.95">
+          <span class="slider-val" id="valGamma">0.95</span>
+        </div>
+        <div class="slider-row">
+          <label>ε initial</label>
+          <input type="range" id="slEpsilon" min="0.01" max="1.0" step="0.01" value="1.0">
+          <span class="slider-val" id="valEpsilon">1.00</span>
+        </div>
+        <div class="slider-row">
+          <label>ε decay</label>
+          <input type="range" id="slDecay" min="0.8" max="0.999" step="0.001" value="0.92">
+          <span class="slider-val" id="valDecay">0.920</span>
+        </div>
+        <p class="help" style="margin-top:6px">Les valeurs affectent l'agent en temps réel — sans rechargement.</p>
       </div>
     </div>
   </div>
- 
+
   <h2>Workflow DQN — étape par étape</h2>
   <div class="acc" id="dqnAcc"></div>
-  
-  <h2>Comprendre DQN en profondeur</h2>
 
-  <div class="course c-blue">
-    <h3>📚 Section A — Qu'est-ce que DQN ?</h3>
-    <p>DQN (<i>Deep Q-Network</i>) remplace la <b>Q-table</b> du Q-learning classique par un
-       <b>réseau de neurones</b> qui approxime la fonction de valeur d'action Q(s,a).</p>
+  <h2>Comprendre DQN</h2>
+  <div class="course">
+    <h3>📚 Qu'est-ce que DQN ?</h3>
+    <p>DQN (<i>Deep Q-Network</i>) remplace la <b style="color:var(--text)">Q-table</b> par un réseau qui approxime Q(s,a).</p>
     <div class="schema">
       <span class="bx">État s</span><span class="ar">→</span>
-      <span class="bx">Réseau Q(s,·;θ)</span><span class="ar">→</span>
-      <span class="bx">[ Q(s,a₁), Q(s,a₂), … Q(s,aₙ) ]</span><span class="ar">→</span>
-      <span class="bx">argmax</span><span class="ar">→</span>
-      <span class="bx">Action a</span>
+      <span class="bx">Q(s,·;θ)</span><span class="ar">→</span>
+      <span class="bx">[Q(s,a₁)…Q(s,aₙ)]</span><span class="ar">→</span>
+      <span class="bx">argmax → Action</span>
     </div>
-    <ul>
-      <li>Le réseau prend l'état en entrée et sort <b>une Q-value par action</b>.</li>
-      <li>L'agent choisit l'action de Q-value maximale : <b>a* = argmaxₐ Q(s,a)</b>.</li>
-      <li>DQN est adapté aux <b>actions DISCRÈTES uniquement</b> (un neurone de sortie par action).</li>
-    </ul>
-    <h4>Cible d'apprentissage</h4>
     <div class="fx">
-      target = r + <span class="hl-v">γ</span> · max<sub>a'</sub> Q<sub>target</sub>(s', a') · (1 − <span class="hl-a">done</span>)
+      target = r + <span class="hl-v">γ</span> · max<sub>a'</sub> <span class="hl">Q</span><sub>target</sub>(s', a') · (1 − <span class="hl-a">done</span>)
     </div>
-    <p class="help" style="margin-top:0">Le facteur (1 − done) annule la valeur future quand l'épisode
-       est terminé : il n'y a plus d'état suivant à valoriser.</p>
-    <div class="warn"><b>⚠ À retenir :</b> DQN utilise BIEN un <b>replay buffer</b> ET un
-      <b>target network</b>. Ce sont les deux ingrédients qui rendent l'entraînement stable.</div>
+    <div class="warn"><b>⚠ DQN</b> utilise un <b>replay buffer</b> + <b>target network</b> → apprentissage off-policy stabilisé.</div>
   </div>
 
-  <div class="course c-blue">
-    <h3>💡 Section B — Replay Buffer : pourquoi est-il nécessaire ?</h3>
-    <ul>
-      <li><b>Problème</b> : les transitions générées à la suite sont fortement
-          <b>corrélées dans le temps</b> (un pas ressemble beaucoup au précédent). Apprendre
-          dessus dans l'ordre biaise le réseau.</li>
-      <li><b>Solution</b> : stocker chaque transition <b>(s, a, r, s', done)</b> dans une mémoire,
-          puis tirer un <b>mini-batch ALÉATOIRE</b> pour l'entraînement.</li>
-      <li><b>Avantage</b> : on <b>casse la corrélation</b> temporelle et on <b>réutilise</b>
-          chaque expérience plusieurs fois → apprentissage plus stable et plus efficace en données.</li>
-    </ul>
-  </div>
-
-  <div class="course c-blue">
-    <h3>⚡ Section C — Target Network : pourquoi est-il nécessaire ?</h3>
-    <ul>
-      <li><b>Problème</b> : si la cible y = r + γ·max Q(s',a') utilisait le <b>même réseau</b>
-          que celui qu'on entraîne, elle changerait à chaque mise à jour → cible mobile → instabilité.</li>
-      <li><b>Solution</b> : une <b>copie figée</b> du réseau (le target network), mise à jour
-          <b>périodiquement</b> seulement.</li>
-    </ul>
-    <table>
-      <thead><tr><th>Réseau</th><th>Rôle</th><th>Fréquence de mise à jour</th></tr></thead>
-      <tbody>
-        <tr><td><b>Online network</b></td><td>Calcule Q(s,a), apprend</td><td>À chaque step (gradient)</td></tr>
-        <tr><td><b>Target network</b></td><td>Fournit la cible y stable</td><td>Toutes les N étapes (copie)</td></tr>
-      </tbody>
-    </table>
+  <!-- Terminal Logs -->
+  <div id="terminal">
+    <div class="term-header">
+      <div class="term-dots">
+        <div class="term-dot" style="background:#ff5f57"></div>
+        <div class="term-dot" style="background:#febc2e"></div>
+        <div class="term-dot" style="background:#28c840"></div>
+      </div>
+      <span class="term-title">Command Center — DQN Log Stream</span>
+    </div>
+    <div id="termBody"></div>
   </div>
 </section>
- 
+
 <!-- ============================================================ -->
-<!-- ONGLET 3 — RACE 3 AGENTS                                     -->
+<!-- ONGLET 3 — RACE / FINANCIAL RISK                             -->
 <!-- ============================================================ -->
 <section class="section" id="race">
-  <h1 style="font-size:30px">Race 3 Agents — DQN vs PPO vs A2C</h1>
-  <p>Trois agents traversent un GridWorld 8×8 vers la cible. Chacun a une dynamique différente :
-     DQN (greedy + forte exploration initiale), PPO (équilibré, convergence progressive),
-     A2C (rapide mais instable au début).</p>
-  
-  <h2>Comprendre les 3 familles</h2>
+  <div class="race-header">
+    <h2 style="font-size:22px;margin:0 0 4px">⚡ Financial Risk Simulation</h2>
+    <p>DQN vs PPO — GridWorld 10×10. Les agents naviguent vers les <b style="color:var(--green)">High Profit Assets</b>
+       en évitant les <b style="color:var(--red)">Geopolitical Risks</b> dynamiques.</p>
+  </div>
+
   <div class="edu-grid">
     <div class="edu-card e-blue">
-      <h3 style="color:var(--blue)">● DQN</h3>
-      <span class="fam-lbl">Famille : Value-based</span>
+      <h3 style="color:var(--blue)">🔵 DQN — Off-Policy</h3>
+      <span class="fam-lbl">Value-based · Replay Buffer</span>
       <ul>
-        <li><b>Principe</b> : apprend Q(s,a), choisit argmax</li>
-        <li><b>Exploration</b> : ε-greedy (fort au début, diminue)</li>
-        <li><b>Forces</b> : stable grâce au replay buffer + target network</li>
+        <li><b>Apprentissage</b> : Q(s,a) via expériences passées</li>
+        <li><b>Exploration</b> : ε-greedy décroissant</li>
+        <li><b>Forces</b> : stable, réutilise les données</li>
         <li><b>Limite</b> : actions discrètes uniquement</li>
       </ul>
     </div>
-    <div class="edu-card e-violet">
-      <h3 style="color:var(--violet)">● PPO</h3>
-      <span class="fam-lbl">Famille : Policy-based / Actor-Critic</span>
+    <div class="edu-card e-amber">
+      <h3 style="color:var(--amber)">🟡 PPO — On-Policy</h3>
+      <span class="fam-lbl">Actor-Critic · Clipping</span>
       <ul>
-        <li><b>Principe</b> : apprend π(a|s) directement avec clipping</li>
-        <li><b>Architecture</b> : Acteur (politique) + Critique (valeur)</li>
-        <li><b>Exploration</b> : distribution probabiliste naturelle</li>
-        <li><b>Forces</b> : stable, gère le continu, utilisé en RLHF</li>
-      </ul>
-    </div>
-    <div class="edu-card e-green">
-      <h3 style="color:var(--green)">● A2C</h3>
-      <span class="fam-lbl">Famille : Actor-Critic synchrone</span>
-      <ul>
-        <li><b>Principe</b> : Advantage Actor-Critic</li>
-        <li><b>Avantage</b> : A(s,a) = Q(s,a) − V(s)</li>
-        <li><b>Forces</b> : réduit la variance vs REINFORCE</li>
-        <li><b>Limite</b> : sensible aux hyperparamètres</li>
+        <li><b>Apprentissage</b> : π(a|s) depuis trajectoires fraîches</li>
+        <li><b>Architecture</b> : Acteur + Critique</li>
+        <li><b>Forces</b> : stable, gère le continu</li>
+        <li><b>Limite</b> : besoin de beaucoup d'épisodes</li>
       </ul>
     </div>
   </div>
- 
+
   <div class="controls">
-    <button class="btn primary" id="rcStart">▶ Lancer la race</button>
+    <button class="btn primary" id="rcStart">▶ Lancer la simulation</button>
     <button class="btn" id="rcReset">↺ Reset</button>
     <button class="btn" id="rcSpeed">Vitesse ×1</button>
   </div>
- 
-  <div class="race-wrap">
-    <div class="race-cell"><h3 style="color:var(--blue)">● DQN</h3>
-      <canvas class="rc-cv" id="rcDQN" width="240" height="240"
-        style="background:#0a0c11;border-radius:10px;width:100%;border:1px solid var(--line)"></canvas></div>
-    <div class="race-cell"><h3 style="color:var(--violet)">● PPO</h3>
-      <canvas class="rc-cv" id="rcPPO" width="240" height="240"
-        style="background:#0a0c11;border-radius:10px;width:100%;border:1px solid var(--line)"></canvas></div>
-    <div class="race-cell"><h3 style="color:var(--green)">● A2C</h3>
-      <canvas class="rc-cv" id="rcA2C" width="240" height="240"
-        style="background:#0a0c11;border-radius:10px;width:100%;border:1px solid var(--line)"></canvas></div>
+
+  <div class="race-layout">
+    <div>
+      <div class="agents-bar">
+        <div class="agent-card" style="border-color:var(--blue-border);background:var(--blue-bg)">
+          <div class="name" style="color:var(--blue)">● DQN Agent</div>
+          <div class="agent-score" style="color:var(--blue)" id="rcDQNScore">0</div>
+          <div class="agent-ep" id="rcDQNEp">Épisode 0</div>
+          <div id="rcDQNStatus" style="font-size:11px;color:var(--muted);margin-top:4px">En attente...</div>
+        </div>
+        <div class="agent-card" style="border-color:var(--amber-border);background:var(--amber-bg)">
+          <div class="name" style="color:var(--amber)">● PPO Agent</div>
+          <div class="agent-score" style="color:var(--amber)" id="rcPPOScore">0</div>
+          <div class="agent-ep" id="rcPPOEp">Épisode 0</div>
+          <div id="rcPPOStatus" style="font-size:11px;color:var(--muted);margin-top:4px">En attente...</div>
+        </div>
+      </div>
+
+      <canvas id="raceCv" width="440" height="440"
+        style="background:#0a0c11;border-radius:var(--r);width:100%;border:1px solid var(--line);display:block"></canvas>
+    </div>
+
+    <div>
+      <div class="card" style="margin-bottom:14px">
+        <h3>Légende</h3>
+        <div style="display:flex;flex-direction:column;gap:7px;margin-top:10px;font-size:12px">
+          <div style="display:flex;align-items:center;gap:8px">
+            <div style="width:16px;height:16px;border-radius:4px;background:var(--blue)"></div>
+            <span>Agent DQN (Off-policy)</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div style="width:16px;height:16px;border-radius:4px;background:var(--amber)"></div>
+            <span>Agent PPO (On-policy)</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div style="width:16px;height:16px;border-radius:4px;background:var(--green)"></div>
+            <span>High Profit Asset (cible)</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div style="width:16px;height:16px;border-radius:4px;background:var(--red)"></div>
+            <span>Geopolitical Risk (obstacle)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Courbe de récompense</h3>
+        <div style="position:relative;height:180px;margin-top:8px">
+          <canvas id="raceChart" role="img" aria-label="Courbe de récompense DQN vs PPO">Récompenses DQN et PPO au fil des épisodes.</canvas>
+        </div>
+      </div>
+
+      <!-- Terminal race -->
+      <div id="terminal" style="margin-top:14px">
+        <div class="term-header">
+          <div class="term-dots">
+            <div class="term-dot" style="background:#ff5f57"></div>
+            <div class="term-dot" style="background:#febc2e"></div>
+            <div class="term-dot" style="background:#28c840"></div>
+          </div>
+          <span class="term-title">Command Center — Risk Simulation</span>
+        </div>
+        <div id="termBodyRace" style="height:140px;overflow-y:auto;padding:8px 14px;font-family:var(--mono);font-size:10.5px;line-height:1.7"></div>
+      </div>
+    </div>
   </div>
- 
-  <h2>Courbes de récompense (temps réel)</h2>
-  <div class="card"><canvas id="raceChart" height="120"></canvas></div>
- 
-  <h2>Statistiques</h2>
+
+  <h2 style="margin-top:22px">Résultats</h2>
   <div class="card scroll-x">
     <table id="raceStats">
-      <thead><tr><th>Agent</th><th>Épisodes</th><th>Score moyen</th><th>Meilleur score</th><th>État</th></tr></thead>
+      <thead><tr><th>Agent</th><th>Type</th><th>Épisodes</th><th>Score moyen</th><th>Meilleur</th><th>État</th></tr></thead>
       <tbody></tbody>
     </table>
   </div>
-  <div class="card" id="raceFinal" style="margin-top:14px;display:none">
+
+  <div class="card" id="raceFinal" style="margin-top:12px;display:none;border-color:var(--green-border);background:var(--green-bg)">
     <h3>🏁 Résultat final</h3><p id="raceWinner"></p>
   </div>
-  
-  <h2>Tableau comparatif des 3 agents</h2>
-  <div class="card scroll-x">
-    <table>
-      <thead><tr><th>Critère</th>
-        <th style="color:var(--blue)">DQN</th>
-        <th style="color:var(--violet)">PPO</th>
-        <th style="color:var(--green)">A2C</th></tr></thead>
-      <tbody>
-        <tr><td><b>Famille</b></td><td>Value-based</td><td>Policy-based / AC</td><td>Actor-Critic</td></tr>
-        <tr><td><b>Exploration</b></td><td>ε-greedy</td><td>Distribution π(a|s)</td><td>Distribution + avantage</td></tr>
-        <tr><td><b>Stabilité</b></td><td>Moyenne (replay+target)</td><td>Élevée (clipping)</td><td>Bonne (sensible aux hyperpar.)</td></tr>
-        <tr><td><b>Actions</b></td><td>Discrètes</td><td>Discrètes + continues</td><td>Discrètes + continues</td></tr>
-        <tr><td><b>On / Off-policy</b></td><td>Off-policy</td><td>On-policy</td><td>On-policy</td></tr>
-      </tbody>
-    </table>
+
+  <!-- Hyperparameter Sandbox race -->
+  <h2>⚙️ Hyperparameter Sandbox</h2>
+  <div class="sandbox">
+    <h3>Paramètres globaux (appliqués en temps réel)</h3>
+    <div class="slider-row">
+      <label>γ (gamma)</label>
+      <input type="range" id="rGamma" min="0.1" max="0.99" step="0.01" value="0.95">
+      <span class="slider-val" id="rGammaVal">0.95</span>
+    </div>
+    <div class="slider-row">
+      <label>ε DQN</label>
+      <input type="range" id="rEpsDQN" min="0.01" max="1.0" step="0.01" value="0.9">
+      <span class="slider-val" id="rEpsDQNVal">0.90</span>
+    </div>
+    <div class="slider-row">
+      <label>ε-clip PPO</label>
+      <input type="range" id="rEpsPPO" min="0.05" max="0.5" step="0.01" value="0.2">
+      <span class="slider-val" id="rEpsPPOVal">0.20</span>
+    </div>
   </div>
 </section>
- 
+
 <!-- ============================================================ -->
 <!-- ONGLET 4 — PPO CLIPPING                                      -->
 <!-- ============================================================ -->
 <section class="section" id="ppo">
-  <h1 style="font-size:30px">PPO Clipping — visualisation interactive</h1>
-  
-  <div class="course c-violet">
+  <h1 style="font-size:28px">PPO Clipping — visualisation interactive</h1>
+
+  <!-- Mini slides PPO theory -->
+  <h2>Théorie PPO — Mini cours interactif</h2>
+  <div class="card">
+    <div class="slide-wrap" id="ppoSlide">
+      <div class="slide-content" id="slideContent"></div>
+      <div class="slide-nav">
+        <button class="btn" id="slidePrev">← Précédent</button>
+        <div class="slide-dots" id="slideDots"></div>
+        <button class="btn" id="slideNext">Suivant →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="course c-violet" style="margin-top:14px">
     <h3>📚 Pourquoi PPO ?</h3>
     <ul>
-      <li><b>Limite de REINFORCE / VPG</b> : les mises à jour de la politique peuvent être
-          <b>trop brutales</b>. Un seul gros pas de gradient peut effondrer une bonne politique
-          → instabilité, performance qui s'écroule.</li>
-      <li><b>Solution PPO</b> : limiter le <b>ratio</b> r(θ) = π<sub>new</sub> / π<sub>old</sub>
-          dans l'intervalle <b>[1−ε, 1+ε]</b>. La politique ne peut pas trop s'éloigner
-          de l'ancienne en une mise à jour.</li>
-      <li><b>Intuition</b> : corriger sa trajectoire <b>progressivement</b>, par petits ajustements,
-          plutôt que de donner un grand coup de volant qui fait sortir de la route.</li>
+      <li><b>Limite REINFORCE</b> : mises à jour trop brutales, instabilité.</li>
+      <li><b>Solution PPO</b> : limiter le ratio r(θ) dans [1−ε, 1+ε].</li>
+      <li><b>Intuition</b> : corriger progressivement, jamais trop vite.</li>
     </ul>
     <div class="fx">
       r(θ) = <span class="hl-v">π<sub>new</sub>(a|s)</span> / <span class="hl">π<sub>old</sub>(a|s)</span>
       &nbsp;&nbsp;<span class="cm">// borné dans [1−ε, 1+ε]</span>
     </div>
   </div>
- 
+
   <h2>Workflow PPO (11 étapes)</h2>
   <div class="controls">
     <button class="btn primary" id="ppoNext">Étape suivante →</button>
     <button class="btn" id="ppoReset">↺ Reset</button>
-    <span class="mono help" id="ppoProgress" style="margin-left:6px">0 / 11</span>
+    <span style="font-family:var(--mono);font-size:12px;color:var(--muted);margin-left:6px" id="ppoProgress">0 / 11</span>
   </div>
   <div class="ppo-steps" id="ppoSteps"></div>
- 
+
   <h2>Mécanisme de clipping</h2>
-  <div class="lab" style="grid-template-columns:minmax(0,1fr) 320px">
+  <div class="lab" style="grid-template-columns:minmax(0,1fr) 300px">
     <div class="card">
-      <canvas id="clipCv" width="640" height="380" style="width:100%"></canvas>
+      <canvas id="clipCv" width="600" height="360" style="width:100%"></canvas>
     </div>
     <div>
       <div class="card">
-        <div class="slider-row"><label>ε-clip = <span id="epsClipV" class="mono">0.20</span></label>
-          <input type="range" id="epsClip" min="0.1" max="0.4" step="0.01" value="0.2"></div>
-        <div class="slider-row"><label>Avantage A = <span id="advV" class="mono">+1.0</span></label>
-          <input type="range" id="adv" min="-2" max="2" step="0.1" value="1"></div>
-        <p class="help" id="clipText"></p>
+        <div class="slider-row">
+          <label>ε-clip = <span id="epsClipV" style="font-family:var(--mono);color:var(--blue)">0.20</span></label>
+          <input type="range" id="epsClip" min="0.1" max="0.4" step="0.01" value="0.2">
+        </div>
+        <div class="slider-row">
+          <label>Avantage Â = <span id="advV" style="font-family:var(--mono);color:var(--violet)">+1.0</span></label>
+          <input type="range" id="adv" min="-2" max="2" step="0.1" value="1">
+        </div>
+        <p class="help" id="clipText" style="margin-top:8px"></p>
       </div>
     </div>
   </div>
- 
+
   <h2>Objectif PPO complet</h2>
   <div class="card">
     <div class="formula" id="ppoFormula">
-      L<sup>CLIP</sup>(θ) = E[
+      L<sup>CLIP</sup>(θ) = 𝔼[
       <span class="term" data-k="min">min(</span>
       <span class="term" data-k="ratio">r(θ)·Â</span>,
-      <span class="term" data-k="clip">clip( r(θ), 1−ε, 1+ε )·Â</span>
-      <span class="term" data-k="min">)</span> ]
+      <span class="term" data-k="clip">clip(r(θ), 1−ε, 1+ε)·Â</span>
+      <span class="term" data-k="min">)</span>]
     </div>
-    <p class="help" id="termText">Clique sur un terme de la formule pour son explication.</p>
+    <p class="help" id="termText" style="margin-top:10px;text-align:center">Clique sur un terme pour son explication.</p>
   </div>
-  
-  <h2>Architecture Actor-Critic de PPO</h2>
+
+  <h2>Architecture Actor-Critic</h2>
   <div class="course c-violet">
     <h3>💡 Deux réseaux qui collaborent</h3>
     <div class="schema">
       <span class="bx">État s</span><span class="ar">→</span>
-      <span class="bx" style="border-color:var(--violet)">Acteur — Policy Network</span><span class="ar">→</span>
-      <span class="bx">π(a|s) <span style="color:var(--muted)">(probabilités)</span></span>
+      <span class="bx" style="border-color:var(--violet-border)">Acteur — Policy π(a|s)</span><span class="ar">→</span>
+      <span class="bx">Distribution sur actions</span>
       <br>
       <span class="bx">État s</span><span class="ar">→</span>
-      <span class="bx" style="border-color:var(--green)">Critique — Value Network</span><span class="ar">→</span>
-      <span class="bx">V(s) <span style="color:var(--muted)">(valeur scalaire)</span></span>
+      <span class="bx" style="border-color:var(--green-border)">Critique — Value V(s)</span><span class="ar">→</span>
+      <span class="bx">Valeur scalaire</span>
     </div>
-    <ul>
-      <li><b>Acteur</b> = Policy Network → sort <b>π(a|s)</b>, la distribution sur les actions.</li>
-      <li><b>Critique</b> = Value Network → sort <b>V(s)</b>, l'estimation de la valeur de l'état.</li>
-    </ul>
-    <h4>Avantage et fonctions de perte</h4>
     <div class="fx">
-      <span class="cm"># Avantage : l'action a-t-elle fait mieux que la moyenne attendue ?</span><br>
-      A(s,a) = r + <span class="hl-v">γ</span>·V(s') − V(s)<br><br>
-      <span class="cm"># Perte de l'acteur (on détache l'avantage du graphe)</span><br>
-      actor_loss = − log <span class="hl-v">π(a|s)</span> · A(s,a)<span class="hl-a">.detach()</span><br><br>
-      <span class="cm"># Perte du critique (régression vers la cible TD)</span><br>
-      critic_loss = ( r + <span class="hl-v">γ</span>·V(s') − V(s) )²
+      <span class="cm"># Avantage estimé</span><br>
+      A(s,a) = r + <span class="hl-v">γ</span>·<span class="hl-g">V(s')</span> − <span class="hl-g">V(s)</span><br><br>
+      <span class="cm"># Perte acteur (PPO)</span><br>
+      L<sub>actor</sub> = −min( r(θ)·Â, clip(r(θ),1−ε,1+ε)·Â )<br><br>
+      <span class="cm"># Perte critique</span><br>
+      L<sub>critic</sub> = ( r + <span class="hl-v">γ</span>·<span class="hl-g">V(s')</span> − <span class="hl-g">V(s)</span> )²
     </div>
-    <div class="warn"><b>⚠ À retenir :</b> PPO est <b>policy-based</b> MAIS utilise une
-      <b>architecture actor-critic</b>. Le <b>Critique donne une VALEUR</b> (un scalaire V(s)),
-      <b>pas une probabilité</b> — c'est l'Acteur qui produit la distribution π(a|s).</div>
+    <div class="warn"><b>⚠ À retenir :</b> PPO est <b>on-policy</b> mais utilise une architecture <b>actor-critic</b>.</div>
   </div>
 </section>
- 
+
 <!-- ============================================================ -->
-<!-- ONGLET 5 — REPLAY BUFFER & TARGET NETWORK                    -->
+<!-- ONGLET 5 — REPLAY BUFFER                                     -->
 <!-- ============================================================ -->
 <section class="section" id="replay">
-  <h1 style="font-size:30px">Replay Buffer & Target Network</h1>
-  <p>Visualisation du flux DQN complet : collecte d'expériences, échantillonnage aléatoire,
-     calcul de la cible avec le target network, et minimisation de la loss.</p>
- 
+  <h1 style="font-size:28px">Replay Buffer & Target Network</h1>
+  <p>Visualisation du flux DQN complet — les deux piliers de stabilité.</p>
+
   <div class="controls">
     <button class="btn primary" id="rbStep">⏭ Simuler un pas</button>
-    <button class="btn" id="rbAuto">▶ Auto (continu)</button>
+    <button class="btn" id="rbAuto">▶ Auto</button>
     <button class="btn" id="rbReset">↺ Reset</button>
   </div>
- 
-  <div class="flow">
+
+  <div class="flow" id="flowBoxes">
     <div class="flow-box" id="fbEnv"><div class="t">Environnement</div><div class="v">s, r, s'</div></div>
-    <div class="flow-box" id="fbAgent"><div class="t">Agent (ε-greedy)</div><div class="v">a</div></div>
-    <div class="flow-box" id="fbBuf"><div class="t">Replay Buffer</div><div class="v" id="fbBufN">0 transitions</div></div>
+    <div class="flow-box" id="fbAgent"><div class="t">Agent ε-greedy</div><div class="v">action a</div></div>
+    <div class="flow-box" id="fbBuf"><div class="t">Replay Buffer</div><div class="v" id="fbBufN">0 trans.</div></div>
     <div class="flow-box" id="fbOnline"><div class="t">Online Q-Net</div><div class="v" id="fbQ">Q(s,a)=—</div></div>
     <div class="flow-box" id="fbTarget"><div class="t">Target Net</div><div class="v" id="fbY">y=—</div></div>
     <div class="flow-box" id="fbLoss"><div class="t">Loss (Q−y)²</div><div class="v" id="fbL">—</div></div>
   </div>
- 
-  <h3 style="margin-top:6px">Mémoire (FIFO — capacité 24)</h3>
+
+  <h3>Mémoire FIFO — capacité 24</h3>
   <div class="buf" id="bufView"></div>
-  <div class="grid" style="grid-template-columns:repeat(3,1fr);margin-top:14px">
+
+  <div class="grid" style="grid-template-columns:repeat(3,1fr);margin-top:12px">
     <div class="stat"><div class="lbl">Transitions</div><div class="val" id="rbCount">0</div></div>
     <div class="stat"><div class="lbl">Loss courante</div><div class="val" id="rbLoss">—</div></div>
     <div class="stat"><div class="lbl">Étape</div><div class="val" id="rbStepN">0</div></div>
   </div>
-  <p class="help" id="rbCopy" style="margin-top:10px;color:var(--violet)"></p>
-  
-  <h2>Les deux piliers de la stabilité DQN</h2>
+  <p class="help" id="rbCopy" style="margin-top:8px;color:var(--violet);font-family:var(--mono)"></p>
 
-  <div class="course c-blue">
-    <h3>📚 Pourquoi un Replay Buffer ?</h3>
+  <h2>Les deux piliers de stabilité DQN</h2>
+  <div class="course">
+    <h3>📚 Replay Buffer — Pourquoi ?</h3>
     <ul>
-      <li><b>Sans buffer</b> : l'agent apprend les transitions <b>dans l'ordre</b> où elles
-          arrivent → fort <b>biais temporel</b>, le réseau sur-apprend la situation du moment.</li>
-      <li><b>Analogie</b> : un étudiant qui ne révise <b>que le dernier chapitre</b> juste avant
-          l'examen — il oublie tout le reste et généralise mal.</li>
-      <li><b>Avec buffer</b> : on tire un <b>mini-batch aléatoire</b> d'expériences passées →
-          on réutilise chaque expérience plusieurs fois et on mélange les contextes.</li>
+      <li><b>Sans buffer</b> : fort biais temporel, sur-apprentissage sur transitions récentes.</li>
+      <li><b>Avec buffer</b> : mini-batch aléatoire — casse la corrélation temporelle.</li>
     </ul>
-    <h4>Fonction de perte minimisée</h4>
     <div class="fx">
-      L = ( Q(s,a) − <span class="hl-a">y</span> )²
-      &nbsp;&nbsp;avec&nbsp;&nbsp;
+      L = ( <span class="hl">Q</span>(s,a) − <span class="hl-a">y</span> )²
+      &nbsp; avec &nbsp;
       <span class="hl-a">y</span> = r + <span class="hl-v">γ</span> · max<sub>a'</sub> Q<sub>target</sub>(s', a')
     </div>
   </div>
 
   <div class="course c-green">
-    <h3>⚡ Pourquoi un Target Network ?</h3>
+    <h3>⚡ Target Network — Pourquoi ?</h3>
     <ul>
-      <li><b>Sans target</b> : la cible y est calculée avec le réseau qu'on entraîne → elle
-          <b>bouge à chaque step</b> → instabilité, oscillations, divergence.</li>
-      <li><b>Analogie</b> : essayer de <b>viser une cible qui se déplace à chaque tir</b> —
-          impossible de se stabiliser.</li>
-      <li><b>Avec target</b> : une <b>copie figée</b> des poids θ⁻, mise à jour seulement
-          <b>toutes les C étapes</b>, fournit une cible stable le temps de converger.</li>
+      <li><b>Sans target</b> : cible mobile → instabilité, divergence possible.</li>
+      <li><b>Avec target</b> : copie figée θ⁻ mise à jour toutes les C étapes.</li>
     </ul>
     <div class="fx">
-      <span class="cm"># Mise à jour périodique du target</span><br>
-      tous les C pas :&nbsp;&nbsp;<span class="hl-g">θ⁻</span> ← <span class="hl">θ</span>
-      &nbsp;&nbsp;<span class="cm">// copie online → target</span>
-    </div>
-  </div>
- 
-  <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:18px">
-    <div class="card k-blue" style="border-radius:14px">
-      <h3>Pourquoi un Replay Buffer ?</h3>
-      <p>Les transitions successives sont fortement <b>corrélées dans le temps</b>. En tirant un
-         mini-batch <b>aléatoire</b> d'expériences passées, on casse cette corrélation et on
-         réutilise chaque expérience plusieurs fois → apprentissage plus stable et efficace.</p>
-    </div>
-    <div class="card k-green" style="border-radius:14px">
-      <h3>Pourquoi un Target Network ?</h3>
-      <p>Si la cible y = r + γ·max Q(s',a') utilisait le réseau en cours d'entraînement, elle
-         <b>bougerait à chaque pas</b> (cible mobile → instabilité). Une copie figée, mise à jour
-         périodiquement, fournit une cible stable pour la régression.</p>
+      tous les C pas : &nbsp; <span class="hl-g">θ⁻</span> ← <span class="hl">θ</span>
     </div>
   </div>
 </section>
- 
+
 <!-- ============================================================ -->
-<!-- ONGLET 6 — COMPARATIF GLOBAL                                 -->
+<!-- ONGLET 6 — COMPARATIF                                        -->
 <!-- ============================================================ -->
 <section class="section" id="compare">
-  <h1 style="font-size:30px">Comparatif global</h1>
-  
-  <h2>Roadmap des algorithmes</h2>
-  <div class="course c-blue" style="border-left-color:var(--line)">
-    <h3>📚 L'évolution : chaque algo résout un problème du précédent</h3>
-    <div class="roadmap">
-      <div class="rm-item r-blue">
-        <span class="nm">DQN</span>
-        <span class="ph"><b>Problème résolu</b> : Q-table trop grande. <span class="imp">Amélioration</span> : réseau de neurones approxime Q. <span class="lim">Limite</span> : actions discrètes seulement.</span>
-      </div>
-      <div class="rm-item r-violet">
-        <span class="nm">REINFORCE</span>
-        <span class="ph"><b>Problème résolu</b> : apprendre la politique directement. <span class="imp">Amélioration</span> : simple, gère le continu. <span class="lim">Limite</span> : forte variance.</span>
-      </div>
-      <div class="rm-item r-green">
-        <span class="nm">Actor-Critic</span>
-        <span class="ph"><b>Problème résolu</b> : réduire la variance. <span class="imp">Amélioration</span> : hybride (politique + valeur). <span class="lim">Limite</span> : plus complexe à régler.</span>
-      </div>
-      <div class="rm-item r-violet">
-        <span class="nm">PPO</span>
-        <span class="ph"><b>Problème résolu</b> : mises à jour brutales. <span class="imp">Amélioration</span> : clipping → stable. <span class="lim">Limite</span> : demande beaucoup d'épisodes.</span>
-      </div>
-      <div class="rm-item r-amber">
-        <span class="nm">DDPG</span>
-        <span class="ph"><b>Problème résolu</b> : contrôle continu déterministe. <span class="imp">Amélioration</span> : off-policy. <span class="lim">Limite</span> : sensible au bruit.</span>
-      </div>
-      <div class="rm-item r-green">
-        <span class="nm">TD3</span>
-        <span class="ph"><b>Problème résolu</b> : surestimation des Q-values. <span class="imp">Amélioration</span> : deux critiques → moins de biais. <span class="lim">Limite</span> : plus complexe.</span>
-      </div>
-      <div class="rm-item r-red">
-        <span class="nm">SAC</span>
-        <span class="ph"><b>Problème résolu</b> : exploration insuffisante. <span class="imp">Amélioration</span> : entropie → exploration auto. <span class="lim">Limite</span> : plus avancé.</span>
-      </div>
-    </div>
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:4px">
+  <h1 style="font-size:28px;margin:0">Comparatif global</h1>
+  <button class="btn" id="exportBtn" style="border-color:var(--blue-border);color:var(--blue);display:flex;align-items:center;gap:6px;padding:9px 16px;font-size:13px">
+    📥 Résumé PDF
+  </button>
+</div>
+
+  <h2>Frise chronologique</h2>
+  <div class="card" style="padding:16px 20px">
+    <div class="timeline" id="timeline"></div>
+    <div class="tl-info" id="tlInfo"></div>
   </div>
- 
+
+  <h2>Roadmap des algorithmes</h2>
+  <div class="course" style="border-left-color:var(--line2)">
+    <h3>📚 Chaque algo résout un problème du précédent</h3>
+    <div class="roadmap" id="roadmap"></div>
+  </div>
+
   <h2>Tableau des algorithmes</h2>
   <div class="card scroll-x">
     <table>
-      <thead><tr><th>Algorithme</th><th>Type</th><th>Espace d'actions</th><th>On/Off-Policy</th>
-        <th>Stabilité</th><th>Cas d'usage</th></tr></thead>
+      <thead><tr><th>Algorithme</th><th>Type</th><th>Actions</th><th>On/Off</th><th>Stabilité</th><th>Cas d'usage</th></tr></thead>
       <tbody>
-        <tr><td><b>DQN</b></td><td>Value-based</td><td>Discret</td><td>Off-policy</td><td>Moyenne (avec replay+target)</td><td>Atari, jeux discrets</td></tr>
-        <tr><td><b>Policy Gradient</b><br><span class="help">REINFORCE / VPG</span></td><td>Policy-based</td><td>Discret + continu</td><td>On-policy</td><td>Faible (forte variance)</td><td>Bases pédagogiques</td></tr>
-        <tr><td><b>Actor-Critic</b></td><td>Hybride</td><td>Discret + continu</td><td>On-policy</td><td>Bonne</td><td>Contrôle général</td></tr>
-        <tr><td><b>PPO</b></td><td>Policy-based / AC</td><td>Discret + continu</td><td>On-policy</td><td>Élevée (clipping)</td><td>Robotique, jeux, LLM</td></tr>
-        <tr><td><b>A2C</b></td><td>Actor-Critic</td><td>Discret + continu</td><td>On-policy</td><td>Bonne</td><td>Tâches synchrones</td></tr>
-        <tr><td><b>TD3</b></td><td>Actor-Critic déterministe</td><td>Continu</td><td>Off-policy</td><td>Élevée</td><td>Contrôle continu précis</td></tr>
-        <tr><td><b>SAC</b></td><td>Actor-Critic + entropie</td><td>Continu</td><td>Off-policy</td><td>Très élevée</td><td>Contrôle, exploration robuste</td></tr>
+        <tr><td><b>DQN</b></td><td>Value-based</td><td>Discret</td><td>Off</td><td>Moyenne</td><td>Atari, jeux discrets</td></tr>
+        <tr><td><b>A2C</b></td><td>Actor-Critic</td><td>Discret+continu</td><td>On</td><td>Bonne</td><td>Tâches synchrones</td></tr>
+        <tr><td><b>PPO</b></td><td>Policy / AC</td><td>Discret+continu</td><td>On</td><td>Élevée</td><td>Robotique, LLM (RLHF)</td></tr>
+        <tr><td><b>TD3</b></td><td>Actor-Critic déterm.</td><td>Continu</td><td>Off</td><td>Élevée</td><td>Contrôle continu précis</td></tr>
+        <tr><td><b>SAC</b></td><td>AC + entropie</td><td>Continu</td><td>Off</td><td>Très élevée</td><td>Robotique, exploration</td></tr>
       </tbody>
     </table>
   </div>
-  
-  <h2>Comment choisir ?</h2>
-  <div class="card scroll-x">
-    <table>
-      <thead><tr><th>Situation</th><th>Algorithme conseillé</th></tr></thead>
-      <tbody>
-        <tr><td>Actions discrètes, jeux simples</td><td><b style="color:var(--blue)">DQN</b></td></tr>
-        <tr><td>Actions continues, robotique</td><td><b style="color:var(--violet)">PPO</b>, <b style="color:var(--green)">TD3</b>, <b style="color:var(--amber)">SAC</b></td></tr>
-        <tr><td>Besoin de stabilité</td><td><b style="color:var(--violet)">PPO</b></td></tr>
-        <tr><td>Exploration robuste</td><td><b style="color:var(--amber)">SAC</b></td></tr>
-        <tr><td>Contrôle continu précis</td><td><b style="color:var(--green)">TD3</b></td></tr>
-      </tbody>
-    </table>
-  </div>
- 
+
   <h2>Radar — DQN vs PPO vs SAC</h2>
-  <div class="card" style="max-width:560px;margin:0 auto"><canvas id="radar" height="320"></canvas></div>
- 
-  <h2>Arbre de décision</h2>
-  <div class="card tree" id="tree">
+  <div class="card" style="max-width:520px;margin:0 auto">
+    <div style="position:relative;height:280px">
+      <canvas id="radar" role="img" aria-label="Graphe radar comparant DQN, PPO et SAC sur 5 critères">DQN, PPO, SAC comparés sur stabilité, efficacité, continuité, simplicité, performance.</canvas>
+    </div>
+  </div>
+
+  <h2>Comment choisir ?</h2>
+  <div class="card" id="treeCard">
     <div class="tree-q" id="treeQ"></div>
     <div class="tree-opts" id="treeOpts"></div>
     <div class="tree-res" id="treeRes"></div>
-    <button class="btn" id="treeRestart" style="margin-top:14px;display:none">↺ Recommencer</button>
+    <button class="btn" id="treeRestart" style="margin-top:12px;display:none">↺ Recommencer</button>
   </div>
- 
-  <h2>Points clés à retenir</h2>
-  <div class="grid keys">
-    <div class="key-card k-blue"><span class="tag t-blue">DQN</span><h3 style="margin-top:8px">Value-based</h3>
+
+  <h2>Points clés</h2>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+    <div class="key-card k-blue"><span class="tag t-blue">DQN</span>
+      <h3 style="margin-top:8px">Value-based</h3>
       <ul><li>Réseau Q(s,a), action = argmax</li><li>Replay buffer + target network</li>
-        <li>Actions discrètes</li><li>Off-policy</li></ul></div>
-    <div class="key-card k-violet"><span class="tag t-violet">Policy Gradient</span><h3 style="margin-top:8px">Policy-based</h3>
+          <li>Actions discrètes</li><li>Off-policy</li></ul></div>
+    <div class="key-card k-violet"><span class="tag t-violet">Policy Gradient</span>
+      <h3 style="margin-top:8px">Policy-based</h3>
       <ul><li>Apprend π(a|s) directement</li><li>Gère le continu</li>
-        <li>Forte variance (REINFORCE)</li><li>On-policy</li></ul></div>
-    <div class="key-card k-green"><span class="tag t-green">Actor-Critic</span><h3 style="margin-top:8px">Hybride</h3>
+          <li>Forte variance (REINFORCE)</li><li>On-policy</li></ul></div>
+    <div class="key-card k-green"><span class="tag t-green">Actor-Critic</span>
+      <h3 style="margin-top:8px">Hybride</h3>
       <ul><li>Acteur = politique, Critique = valeur</li><li>Avantage A = Q − V</li>
-        <li>Réduit la variance</li><li>Bon compromis</li></ul></div>
-    <div class="key-card k-amber"><span class="tag t-amber">PPO</span><h3 style="margin-top:8px">Policy-based / AC</h3>
+          <li>Réduit la variance</li><li>Bon compromis</li></ul></div>
+    <div class="key-card k-amber"><span class="tag t-amber">PPO</span>
+      <h3 style="margin-top:8px">Policy / AC</h3>
       <ul><li>Clipping du ratio r(θ)</li><li>Mises à jour prudentes</li>
-        <li>Stable et robuste</li><li>Standard moderne</li></ul></div>
+          <li>Stable et robuste</li><li>Standard moderne (RLHF)</li></ul></div>
   </div>
- 
-  <h2>Algorithmes modernes</h2>
-  <div class="grid" style="grid-template-columns:1fr 1fr">
-    <div class="card">
-      <span class="tag t-green">TD3</span>
-      <h3 style="margin-top:8px">Twin Delayed DDPG</h3>
-      <p>Amélioration de DDPG pour le contrôle continu déterministe. Deux critiques (twin) pour
-         limiter la surestimation des Q-values, mises à jour retardées de l'acteur, et lissage
-         de la cible. Très stable sur les tâches de robotique.</p>
-    </div>
-    <div class="card">
-      <span class="tag t-violet">SAC</span>
-      <h3 style="margin-top:8px">Soft Actor-Critic</h3>
-      <p>Actor-Critic off-policy qui maximise récompense <b>et entropie</b> de la politique :
-         l'agent est encouragé à rester exploratoire. Excellente efficacité d'échantillonnage et
-         robustesse, référence pour le contrôle continu.</p>
-    </div>
+
+
+  <div id="printSummary">
+    <h1>DRL Explorer — Résumé</h1>
+    <h2>Points clés</h2>
+    <ul>
+      <li><b>DQN</b> : Value-based, off-policy, replay buffer + target network, discret.</li>
+      <li><b>PPO</b> : Policy-based / Actor-Critic, on-policy, clipping, stable.</li>
+      <li><b>SAC</b> : Actor-Critic + entropie, off-policy, exploration robuste.</li>
+    </ul>
+    <h2>Formules</h2>
+    <p>Gₜ = rₜ + γrₜ₊₁ + … | y_DQN = r + γ·max Q_target(s',a') | L^CLIP = min(r(θ)·Â, clip(r,1−ε,1+ε)·Â)</p>
   </div>
 </section>
- 
+
 </main>
- 
+
+<!-- ---- FOOTER ---- -->
+<div id="footer">
+  <div class="foot-stat"><span class="fl" id="fAlgos">0</span><span class="fn">/ 6 onglets</span></div>
+  <div class="foot-stat"><span class="fl" id="fSnake">0</span><span class="fn">Record Snake</span></div>
+  <div class="foot-stat"><span class="fl" id="fSims">0</span><span class="fn">Simulations</span></div>
+</div>
+
+<!-- ---- QUIZ OVERLAY ---- -->
+<div id="quizOverlay">
+  <div class="quiz-wrap">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:22px">
+      <h2 style="margin:0">🎓 Mode Examen</h2>
+      <button class="btn" id="quizClose">✕ Retour</button>
+    </div>
+    <div id="quizContent"></div>
+  </div>
+</div>
+
 <script>
 /* ====================================================================
-   NAVIGATION ENTRE ONGLETS
+   GLOBAL STATE
    ==================================================================== */
-const tabs = document.querySelectorAll('.tab-btn');
-const sections = document.querySelectorAll('.section');
+const GS = { visited: new Set(['home']), snakeRecord: 0, sims: 0 };
+const HP = { gamma: 0.95, epsilon: 1.0, decay: 0.92, rGamma: 0.95, rEpsDQN: 0.9, rEpsPPO: 0.2 };
+const tabOrder = ['home','snake','race','ppo','replay','compare'];
 let currentTab = 'home';
-function goTab(id){
-  currentTab = id;
-  tabs.forEach(t=>t.classList.toggle('active', t.dataset.tab===id));
-  sections.forEach(s=>s.classList.toggle('active', s.id===id));
-  window.scrollTo({top:0,behavior:'smooth'});
-  // initialisations paresseuses
-  if(id==='race') initRaceChart();
-  if(id==='compare') initRadar();
-  if(id==='ppo') drawClip();
+
+function updateFooter(){
+  document.getElementById('fAlgos').textContent = GS.visited.size;
+  document.getElementById('fSnake').textContent = GS.snakeRecord;
+  document.getElementById('fSims').textContent = GS.sims;
 }
-tabs.forEach(t=>t.addEventListener('click',()=>goTab(t.dataset.tab)));
-document.querySelectorAll('.fam').forEach(f=>f.addEventListener('click',()=>goTab(f.dataset.go)));
- 
+
 /* ====================================================================
-   ONGLET 1 — ACCUEIL : jauges comparatives
+   NAVIGATION
+   ==================================================================== */
+const tabs = document.querySelectorAll('.tb');
+function goTab(id){
+  if(id === currentTab) return;
+  document.getElementById(currentTab).classList.remove('active');
+  document.getElementById(id).classList.add('active');
+  currentTab = id;
+  tabs.forEach(t => t.classList.toggle('active', t.dataset.tab === id));
+  moveNavLine();
+  window.scrollTo({top:0,behavior:'smooth'});
+  GS.visited.add(id);
+  document.getElementById('topBar').style.transform = `scaleX(${GS.visited.size / tabOrder.length})`;
+  updateFooter();
+  if(id === 'race') initRaceChart();
+  if(id === 'compare') initRadar();
+  if(id === 'ppo') drawClip();
+  initFadeIns();
+}
+tabs.forEach(t => t.addEventListener('click', () => goTab(t.dataset.tab)));
+document.querySelectorAll('.fam').forEach(f => f.addEventListener('click', () => goTab(f.dataset.go)));
+
+function moveNavLine(){
+  const nav = document.getElementById('nav');
+  const active = nav.querySelector('.tb.active');
+  if(!active) return;
+  const line = document.getElementById('navLine');
+  const navRect = nav.getBoundingClientRect();
+  const btnRect = active.getBoundingClientRect();
+  line.style.left = (btnRect.left - navRect.left + nav.scrollLeft) + 'px';
+  line.style.width = btnRect.width + 'px';
+}
+setTimeout(moveNavLine, 60);
+
+/* ====================================================================
+   SCROLL FADE-INS
+   ==================================================================== */
+function initFadeIns(){
+  const els = document.querySelectorAll(`#${currentTab} .fade-in`);
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+  els.forEach(el => obs.observe(el));
+}
+setTimeout(initFadeIns, 100);
+
+/* ====================================================================
+   TYPING ANIMATION
+   ==================================================================== */
+(function(){
+  const el = document.getElementById('typingTitle');
+  const text = 'DRL Interactive Explorer';
+  let i = 0; el.textContent = '';
+  function type(){ if(i < text.length){ el.textContent = text.slice(0,i+1)+'|'; i++; setTimeout(type,55); } else el.textContent = text; }
+  type();
+})();
+
+/* ====================================================================
+   GAUGES — Accueil
    ==================================================================== */
 const famData = [
-  {name:'Value-based (DQN)', color:'var(--blue)', stab:75, cont:25, eff:80},
-  {name:'Policy-based (PG)', color:'var(--violet)', stab:40, cont:90, eff:45},
-  {name:'Actor-Critic (PPO)', color:'var(--green)', stab:88, cont:92, eff:70},
+  {name:'Value-based (DQN)',color:'#0284c7',stab:75,cont:25,eff:80},
+  {name:'Policy-based (PG)',color:'#8b5cf6',stab:40,cont:90,eff:45},
+  {name:'Actor-Critic (PPO)',color:'#059669',stab:88,cont:92,eff:70},
 ];
-(function buildGauges(){
+(function(){
   const wrap = document.getElementById('famGauges');
-  famData.forEach(f=>{
-    const el = document.createElement('div'); el.className='gauge';
-    el.innerHTML = `<h3 style="font-size:13px;margin-bottom:10px">${f.name}</h3>
-      ${meter('Stabilité',f.stab,f.color)}
-      ${meter('Actions continues',f.cont,f.color)}
-      ${meter('Efficacité',f.eff,f.color)}`;
+  famData.forEach(f => {
+    const el = document.createElement('div');
+    el.innerHTML = `<h3 style="font-size:12px;margin-bottom:8px;color:var(--text)">${f.name}</h3>
+      ${m('Stabilité',f.stab,f.color)}${m('Continu',f.cont,f.color)}${m('Efficacité',f.eff,f.color)}`;
     wrap.appendChild(el);
   });
-  // animation au chargement
-  setTimeout(()=>document.querySelectorAll('#famGauges .bar-meter i')
-    .forEach(i=>i.style.width=i.dataset.w+'%'),200);
+  setTimeout(() => document.querySelectorAll('#famGauges .bar-meter i').forEach(i => i.style.width = i.dataset.w+'%'), 300);
 })();
-function meter(label,val,color){
-  return `<div style="text-align:left;margin-bottom:8px">
-    <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted)">
-      <span>${label}</span><span class="mono">${val}</span></div>
-    <div class="bar-meter"><i data-w="${val}" style="width:0;background:${color}"></i></div></div>`;
+function m(l,v,c){ return `<div style="margin-bottom:7px"><div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted)"><span>${l}</span><span style="font-family:var(--mono)">${v}</span></div><div class="bar-meter"><i data-w="${v}" style="width:0;background:${c}"></i></div></div>`; }
+
+/* ====================================================================
+   TERMINAL LOGGING SYSTEM
+   ==================================================================== */
+const termLogs = {
+  snake: { el: null, count: 0 },
+  race: { el: null, count: 0 }
+};
+function initTerminals(){
+  termLogs.snake.el = document.getElementById('termBody');
+  termLogs.race.el = document.getElementById('termBodyRace');
 }
- 
+function addLog(terminal, type, msg){
+  const el = termLogs[terminal]?.el; if(!el) return;
+  const t = new Date(); const ts = `${t.getHours().toString().padStart(2,'0')}:${t.getMinutes().toString().padStart(2,'0')}:${t.getSeconds().toString().padStart(2,'0')}`;
+  const colorMap = {epoch:'log-epoch',alert:'log-alert',info:'log-info',train:'log-train',system:'log-system'};
+  const span = document.createElement('span');
+  span.className = 'log-line';
+  span.innerHTML = `<span class="log-time">[${ts}]</span><span class="${colorMap[type]||'log-system'}">${msg}</span>`;
+  el.appendChild(span);
+  el.scrollTop = el.scrollHeight;
+  termLogs[terminal].count++;
+  // Keep max 80 lines
+  while(el.children.length > 80) el.removeChild(el.firstChild);
+}
+
 /* ====================================================================
    ONGLET 2 — SNAKE DQN
    ==================================================================== */
 (function snakeModule(){
   const cv = document.getElementById('snakeCv'), ctx = cv.getContext('2d');
-  const G = 20, CELL = cv.width/G;       // grille 20x20
+  const nnCv = document.getElementById('nnCanvas'), nnCtx = nnCv.getContext('2d');
+  const G = 20, CELL = cv.width/G;
   const DIRS = {up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
   const DIRKEYS = ['up','down','left','right'];
-  let snake, food, dir, score, episode=0, epsilon=1.0, steps, maxSteps, scores=[], qDisplay={};
-  let running=false, speedIdx=0, rafId=null, acc=0, last=0;
+  let snake, food, dir, score, episode=0, epsilon=1.0, steps, scores=[], qDisplay={};
+  let running=false, speedIdx=0, rafId=null, acc=0, last=0, lastAction='up';
   const speeds=[90,55,25], speedLabels=['×1','×2','×5'];
- 
+
   function reset(full){
     snake=[{x:10,y:10},{x:9,y:10},{x:8,y:10}]; dir='right';
-    placeFood(); score=0; steps=0; maxSteps=300;
-    if(full){episode=0;epsilon=1.0;scores=[];}
+    placeFood(); score=0; steps=0;
+    if(full){episode=0;epsilon=HP.epsilon;scores=[];}
     qDisplay={up:0,down:0,left:0,right:0};
     render(); updatePanel();
   }
@@ -964,79 +1325,160 @@ function meter(label,val,color){
     do{food={x:(Math.random()*G)|0,y:(Math.random()*G)|0};}
     while(snake.some(s=>s.x===food.x&&s.y===food.y));
   }
-  // Heuristique simulant la sortie d'un Q-network
   function qValues(){
     const head=snake[0]; const q={};
     const opp={up:'down',down:'up',left:'right',right:'left'};
     DIRKEYS.forEach(d=>{
-      if(d===opp[dir]){q[d]=-9; return;}      // demi-tour interdit
+      if(d===opp[dir]){q[d]=-9;return;}
       const nx=head.x+DIRS[d][0], ny=head.y+DIRS[d][1];
-      const dead = nx<0||ny<0||nx>=G||ny>=G||snake.some((s,i)=>i<snake.length-1&&s.x===nx&&s.y===ny);
-      if(dead){q[d]=-8+Math.random()*0.5; return;}
-      const distNow=Math.abs(head.x-food.x)+Math.abs(head.y-food.y);
-      const distNew=Math.abs(nx-food.x)+Math.abs(ny-food.y);
-      let v=(distNow-distNew)*2.2;            // se rapprocher = bonne Q
-      // bonus "espace libre" autour de la case
+      const dead=nx<0||ny<0||nx>=G||ny>=G||snake.some((s,i)=>i<snake.length-1&&s.x===nx&&s.y===ny);
+      if(dead){q[d]=-8+Math.random()*0.5;return;}
+      const dNow=Math.abs(head.x-food.x)+Math.abs(head.y-food.y);
+      const dNew=Math.abs(nx-food.x)+Math.abs(ny-food.y);
+      let v=(dNow-dNew)*2.2;
       let open=0; for(const k in DIRS){const ox=nx+DIRS[k][0],oy=ny+DIRS[k][1];
         if(ox>=0&&oy>=0&&ox<G&&oy<G&&!snake.some(s=>s.x===ox&&s.y===oy))open++;}
-      v+=open*0.4 + (Math.random()-0.5)*0.6;
+      v+=open*0.4+(Math.random()-.5)*0.6;
       q[d]=v;
     });
     return q;
   }
   function chooseAction(q){
     const legal=DIRKEYS.filter(d=>q[d]>-7);
-    if(Math.random()<epsilon){             // exploration
-      return legal[(Math.random()*legal.length)|0] || dir;
-    }
-    return legal.reduce((b,d)=>q[d]>q[b]?d:b, legal[0]||dir); // exploitation argmax
+    if(Math.random()<epsilon) return legal[(Math.random()*legal.length)|0]||dir;
+    return legal.reduce((b,d)=>q[d]>q[b]?d:b, legal[0]||dir);
   }
   function step(){
     const q=qValues(); qDisplay=q;
-    const a=chooseAction(q); dir=a;
+    const a=chooseAction(q); dir=a; lastAction=a;
     const head={x:snake[0].x+DIRS[a][0], y:snake[0].y+DIRS[a][1]};
-    const hit = head.x<0||head.y<0||head.x>=G||head.y>=G||
-                snake.some((s,i)=>i<snake.length-1&&s.x===head.x&&s.y===head.y);
-    if(hit||steps>maxSteps){ endEpisode(); return; }
+    const hit=head.x<0||head.y<0||head.x>=G||head.y>=G||
+               snake.some((s,i)=>i<snake.length-1&&s.x===head.x&&s.y===head.y);
+    if(hit||steps>300){endEpisode();return;}
     snake.unshift(head); steps++;
-    if(head.x===food.x&&head.y===food.y){ score++; placeFood(); }
-    else snake.pop();
-    document.getElementById('qpick').textContent='Action choisie : '+a.toUpperCase()+
-      (Math.random()<epsilon?'':'');
+    if(head.x===food.x&&head.y===food.y){
+      score++; placeFood(); GS.sims++;
+      addLog('snake','epoch',`[EP ${episode}] Score++ → ${score} | ε=${epsilon.toFixed(3)}`);
+    } else snake.pop();
+    document.getElementById('qpick').textContent='Action choisie : '+a.toUpperCase();
     updatePanel();
+    drawNN(q, a);
   }
   function endEpisode(){
-    scores.push(score); episode++;
-    epsilon=Math.max(0.01, epsilon*0.92);   // décroissance ε
+    if(score>GS.snakeRecord){GS.snakeRecord=score;updateFooter();}
+    scores.push(score);
+    addLog('snake','train',`[TRAIN] Episode ${episode} terminé | Score=${score} | ε=${epsilon.toFixed(3)}`);
+    if(episode % 5 === 0) addLog('snake','info',`[INFO] Replay Buffer size = ${Math.min(episode*12+score*3,1024)}`);
+    episode++;
+    epsilon=Math.max(0.01, epsilon*HP.decay);
     reset(false);
   }
   function render(){
     ctx.clearRect(0,0,cv.width,cv.height);
-    // grille discrète
-    ctx.strokeStyle='rgba(255,255,255,.03)';
+    ctx.strokeStyle='rgba(0,0,0,.04)';
     for(let i=0;i<=G;i++){ctx.beginPath();ctx.moveTo(i*CELL,0);ctx.lineTo(i*CELL,cv.height);ctx.stroke();
       ctx.beginPath();ctx.moveTo(0,i*CELL);ctx.lineTo(cv.width,i*CELL);ctx.stroke();}
     // food
-    ctx.fillStyle='#f87171';
-    ctx.beginPath();ctx.arc(food.x*CELL+CELL/2,food.y*CELL+CELL/2,CELL/2.6,0,7);ctx.fill();
+    ctx.fillStyle='#dc2626';
+    ctx.beginPath();ctx.arc(food.x*CELL+CELL/2,food.y*CELL+CELL/2,CELL/2.4,0,Math.PI*2);ctx.fill();
     // snake
     snake.forEach((s,i)=>{
-      ctx.fillStyle= i===0?'#34d399':`rgba(52,211,153,${0.9-i*0.03})`;
-      roundRect(s.x*CELL+1.5,s.y*CELL+1.5,CELL-3,CELL-3,4); ctx.fill();
+      const alpha = i===0?1:Math.max(0.2,0.95-i*0.04);
+      ctx.fillStyle=i===0?'#0284c7':`rgba(2,132,199,${alpha})`;
+      rr(s.x*CELL+1.5,s.y*CELL+1.5,CELL-3,CELL-3,4); ctx.fill();
     });
   }
-  function roundRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);
+  function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);
     ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
- 
-  // Panneau latéral
-  const qbarsEl=document.getElementById('qbars');
-  const qColors={up:'var(--blue)',down:'var(--violet)',left:'var(--green)',right:'var(--amber)'};
+
+  // ---- Neural Network Visualizer ----
+  const NN_W = nnCv.width, NN_H = nnCv.height;
+  const layers = [
+    {name:'Input',nodes:4,x:60},
+    {name:'Hidden 1',nodes:6,x:160},
+    {name:'Hidden 2',nodes:6,x:260},
+    {name:'Output',nodes:4,x:360},
+  ];
+  const actColors = {up:'#8b5cf6',down:'#059669',left:'#d97706',right:'#0284c7'};
+
+  function drawNN(q, chosen){
+    nnCtx.clearRect(0,0,NN_W,NN_H);
+    const vals = DIRKEYS.map(d=>q[d]||0);
+    const mn = Math.min(...vals), mx = Math.max(...vals,1);
+    const probs = vals.map(v => (v-mn)/(mx-mn||1));
+
+    const nodeY = (layer, ni) => {
+      const n = layer.nodes;
+      return (NN_H / 2) + (ni - (n-1)/2) * (NN_H/(n+1));
+    };
+
+    // Draw connections
+    for(let li=0; li<layers.length-1; li++){
+      const L = layers[li], LN = layers[li+1];
+      for(let ni=0; ni<L.nodes; ni++){
+        for(let nj=0; nj<LN.nodes; nj++){
+          const alpha = li===layers.length-2 ? probs[nj]*0.8 : 0.12;
+          nnCtx.beginPath();
+          nnCtx.strokeStyle = `rgba(148,163,184,${alpha})`;
+          nnCtx.lineWidth = li===layers.length-2 ? probs[nj]*2.5+0.5 : 0.8;
+          nnCtx.moveTo(L.x, nodeY(L,ni));
+          nnCtx.lineTo(LN.x, nodeY(LN,nj));
+          nnCtx.stroke();
+        }
+      }
+    }
+
+    // Draw nodes
+    layers.forEach((L,li) => {
+      for(let ni=0; ni<L.nodes; ni++){
+        const y = nodeY(L,ni);
+        let col = '#94a3b8', r = 7;
+        if(li === layers.length-1){
+          const d = DIRKEYS[ni];
+          const prob = probs[ni];
+          col = actColors[d];
+          r = 6 + prob*6;
+          nnCtx.globalAlpha = 0.25 + prob*0.75;
+          if(d === chosen){
+            nnCtx.beginPath(); nnCtx.arc(L.x,y,r+5,0,Math.PI*2);
+            nnCtx.fillStyle = col+'22'; nnCtx.fill();
+          }
+        } else {
+          nnCtx.globalAlpha = 0.35 + Math.random()*0.2;
+        }
+        nnCtx.beginPath(); nnCtx.arc(L.x,y,r,0,Math.PI*2);
+        nnCtx.fillStyle = col; nnCtx.fill();
+        nnCtx.globalAlpha = 1;
+      }
+    });
+
+    // Labels
+    nnCtx.fillStyle = '#64748b'; nnCtx.font = '10px '+getComputedStyle(document.body).getPropertyValue('--mono');
+    nnCtx.textAlign = 'center';
+    layers.forEach(L => nnCtx.fillText(L.name, L.x, NN_H-8));
+
+    // Output labels
+    DIRKEYS.forEach((d,i) => {
+      const L = layers[layers.length-1];
+      const y = nodeY(L,i);
+      nnCtx.fillStyle = chosen===d ? actColors[d] : '#94a3b8';
+      nnCtx.font = (chosen===d?'bold ':'')+'10px '+getComputedStyle(document.body).getPropertyValue('--mono');
+      nnCtx.textAlign = 'left';
+      nnCtx.fillText(d.toUpperCase()+(chosen===d?' ◄':''), L.x+16, y+3);
+    });
+    nnCtx.textAlign = 'left';
+  }
+
+  // Q-bars
+  const qbarsEl = document.getElementById('qbars');
+  const qColors = {up:'var(--violet)',down:'var(--green)',left:'var(--amber)',right:'var(--blue)'};
   DIRKEYS.forEach(d=>{
-    const el=document.createElement('div');el.className='qbar';el.id='qb_'+d;
+    const el=document.createElement('div'); el.className='qbar'; el.id='qb_'+d;
     el.innerHTML=`<div class="top"><span>${d.toUpperCase()}</span><span id="qv_${d}">0.00</span></div>
       <div class="track"><i class="fill" id="qf_${d}" style="width:0;background:${qColors[d]}"></i></div>`;
     qbarsEl.appendChild(el);
   });
+
   function updatePanel(){
     render();
     const vals=DIRKEYS.map(d=>qDisplay[d]||0);
@@ -1052,192 +1494,335 @@ function meter(label,val,color){
     document.getElementById('epsBar').style.width=(epsilon*100)+'%';
     drawSpark();
   }
-  // Sparkline
+
   const sp=document.getElementById('spark'), sctx=sp.getContext('2d');
   function drawSpark(){
     sctx.clearRect(0,0,sp.width,sp.height);
     if(scores.length<2)return;
-    const mx=Math.max(...scores,1), n=scores.length, last30=scores.slice(-40);
-    const w=sp.width/(last30.length-1);
-    sctx.strokeStyle='#4f8ef7';sctx.lineWidth=2;sctx.beginPath();
-    last30.forEach((v,i)=>{const x=i*w, y=sp.height-4-(v/mx)*(sp.height-8);
+    const mx=Math.max(...scores,1), last40=scores.slice(-40);
+    const w=sp.width/(last40.length-1);
+    sctx.strokeStyle='#0284c7'; sctx.lineWidth=2; sctx.beginPath();
+    last40.forEach((v,i)=>{const x=i*w,y=sp.height-3-(v/mx)*(sp.height-6);
       i?sctx.lineTo(x,y):sctx.moveTo(x,y);});
     sctx.stroke();
-    sctx.fillStyle='rgba(79,142,247,.12)';sctx.lineTo(sp.width,sp.height);sctx.lineTo(0,sp.height);
-    sctx.fill();
+    sctx.fillStyle='rgba(2,132,199,.1)';
+    sctx.lineTo(sp.width,sp.height); sctx.lineTo(0,sp.height); sctx.fill();
   }
-  // Boucle rAF
-  function loop(ts){
-    if(!running)return;
-    if(!last)last=ts; acc+=ts-last; last=ts;
-    if(acc>=speeds[speedIdx]){ step(); acc=0; }
-    rafId=requestAnimationFrame(loop);
-  }
-  document.getElementById('snStart').onclick=()=>{if(running)return;running=true;last=0;rafId=requestAnimationFrame(loop);};
-  document.getElementById('snPause').onclick=()=>{running=false;};
-  document.getElementById('snReset').onclick=()=>{running=false;reset(true);};
-  document.getElementById('snSpeed').onclick=(e)=>{speedIdx=(speedIdx+1)%3;e.target.textContent='Vitesse '+speedLabels[speedIdx];};
-  reset(true);
- 
-  // Accordéon workflow DQN
+
+  function loop(ts){if(!running)return;if(!last)last=ts;acc+=ts-last;last=ts;
+    if(acc>=speeds[speedIdx]){step();acc=0;}rafId=requestAnimationFrame(loop);}
+  document.getElementById('snStart').onclick=()=>{if(running)return;running=true;last=0;GS.sims++;updateFooter();rafId=requestAnimationFrame(loop);addLog('snake','system','[SYSTEM] DQN agent started');};
+  document.getElementById('snPause').onclick=()=>{running=false;addLog('snake','system','[SYSTEM] Paused');};
+  document.getElementById('snReset').onclick=()=>{running=false;reset(true);addLog('snake','system','[SYSTEM] Full reset');};
+  document.getElementById('snSpeed').onclick=e=>{speedIdx=(speedIdx+1)%3;e.target.textContent='Vitesse '+speedLabels[speedIdx];};
+
+  // Hyperparameter live update
+  ['slGamma','slEpsilon','slDecay'].forEach(id=>{
+    document.getElementById(id).addEventListener('input',e=>{
+      const val = parseFloat(e.target.value);
+      const map = {slGamma:'gamma',slEpsilon:'epsilon',slDecay:'decay'};
+      const vmap = {slGamma:'valGamma',slEpsilon:'valEpsilon',slDecay:'valDecay'};
+      HP[map[id]] = val;
+      document.getElementById(vmap[id]).textContent = val.toFixed(id==='slDecay'?3:2);
+      if(id==='slEpsilon') epsilon = val;
+      if(id==='slGamma') addLog('snake','train',`[TRAIN] γ updated → ${val.toFixed(2)}`);
+    });
+  });
+
+  // Accordéon DQN
   const dqnSteps=[
-    ['Observer l\'état s','L\'agent reçoit l\'état courant (image, vecteur de capteurs…).'],
-    ['Choisir une action (ε-greedy)','Avec probabilité ε : action aléatoire (exploration). Sinon argmax Q(s,a).'],
-    ['Exécuter & observer','L\'environnement renvoie la récompense r, l\'état suivant s\' et done.'],
-    ['Stocker la transition','(s, a, r, s\', done) est ajouté au replay buffer (FIFO).'],
-    ['Échantillonner un mini-batch','On tire aléatoirement des expériences passées pour casser la corrélation.'],
-    ['Calculer la cible y','y = r + γ·max Q_target(s\', a\') via le target network (figé).'],
-    ['Minimiser la loss','Loss = (Q(s,a) − y)² ; rétropropagation sur le réseau online.'],
-    ['Décroître ε','ε diminue progressivement : exploration → exploitation.'],
-    ['Copier vers le target','Périodiquement, online → target pour stabiliser les cibles.'],
-    ['Répéter','Boucler jusqu\'à la condition d\'arrêt (récompense stable, max épisodes…).'],
+    ['Observer l\'état s','L\'agent reçoit l\'état courant (image, vecteur de capteurs).'],
+    ['Choisir une action (ε-greedy)','Avec prob. ε : action aléatoire. Sinon argmax Q(s,a).'],
+    ['Exécuter & observer','L\'env. renvoie r, s\' et done.'],
+    ['Stocker la transition','(s, a, r, s\', done) → replay buffer FIFO.'],
+    ['Échantillonner un mini-batch','Tirage aléatoire pour casser la corrélation temporelle.'],
+    ['Calculer la cible y','y = r + γ·max Q_target(s\',a\') via le target network figé.'],
+    ['Minimiser la loss','Loss = (Q(s,a) − y)² ; rétroprop. sur le réseau online.'],
+    ['Décroître ε','ε diminue : exploration → exploitation.'],
+    ['Copier vers le target','Périodiquement : online → target pour stabiliser les cibles.'],
+    ['Répéter','Boucler jusqu\'à la condition d\'arrêt.'],
   ];
   const accEl=document.getElementById('dqnAcc');
   dqnSteps.forEach((s,i)=>{
     const it=document.createElement('div');it.className='acc-item'+(i===0?' open':'');
-    it.innerHTML=`<div class="acc-head"><span class="num">${i+1}</span>${s[0]}</div>
+    it.innerHTML=`<div class="acc-head"><span class="num">${i+1}</span>${s[0]}<span class="chev">▾</span></div>
       <div class="acc-body"><p>${s[1]}</p></div>`;
     it.querySelector('.acc-head').onclick=()=>it.classList.toggle('open');
     accEl.appendChild(it);
   });
+
+  reset(true);
+  // Init terminal after DOM settles
+  setTimeout(()=>{ initTerminals(); addLog('snake','system','[SYSTEM] DRL Explorer ready'); addLog('snake','info','[INFO] Click ▶ Démarrer to begin'); }, 200);
 })();
- 
+
 /* ====================================================================
-   ONGLET 3 — RACE 3 AGENTS (GridWorld 8x8)
+   ONGLET 3 — RACE / FINANCIAL RISK SIMULATION
    ==================================================================== */
-let raceChart=null;
+let raceChart = null;
 (function raceModule(){
-  const N=8, MAXEP=25;
-  const cfgs={
-    DQN:{cv:'rcDQN',color:'#4f8ef7'},
-    PPO:{cv:'rcPPO',color:'#a78bfa'},
-    A2C:{cv:'rcA2C',color:'#34d399'},
-  };
-  const agents={};
-  let running=false,rafId=null,acc=0,last=0,speedIdx=0;
-  const speeds=[110,60,28],speedLabels=['×1','×2','×5'];
- 
-  function mk(name){
-    const c=cfgs[name];const cv=document.getElementById(c.cv);
-    return {name,color:c.color,cv,ctx:cv.getContext('2d'),cell:cv.width/N,
-      x:0,y:0,ep:0,steps:0,rewards:[],best:0,sum:0,done:false,trail:[]};
+  const N = 10;
+  const MAXEP = 30;
+  const cv = document.getElementById('raceCv'), ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  const CELL = W / N;
+
+  let agents = {}, obstacles = [], targets = [];
+  let running = false, acc = 0, last = 0, speedIdx = 0;
+  const speeds = [120,65,30], speedLabels = ['×1','×2','×5'];
+  let stepCount = 0;
+
+  function mkAgent(name, color, startX, startY){
+    return {name, color, x:startX, y:startY, ox:startX, oy:startY,
+      ep:0, steps:0, rewards:[], sum:0, best:0, done:false, trail:[], eps: HP.rEpsDQN};
   }
-  function resetAgent(a){a.x=0;a.y=0;a.steps=0;a.trail=[];}
+  function mkObstacle(){ return {x:(1+Math.random()*(N-2))|0, y:(1+Math.random()*(N-2))|0}; }
+  function mkTarget(){ return {x:(2+Math.random()*(N-3))|0, y:(2+Math.random()*(N-3))|0}; }
+
   function resetAll(){
-    Object.keys(cfgs).forEach(k=>{agents[k]=agents[k]||mk(k);Object.assign(agents[k],
-      {x:0,y:0,ep:0,steps:0,rewards:[],best:0,sum:0,done:false,trail:[]});});
-    drawAll();updateStats();
+    agents.DQN = mkAgent('DQN','#0284c7',0,0);
+    agents.PPO = mkAgent('PPO','#d97706',N-1,0);
+    agents.DQN.eps = HP.rEpsDQN;
+    obstacles = Array.from({length:5}, mkObstacle);
+    targets = [mkTarget()];
+    stepCount = 0;
+    drawGrid();
+    updateStats();
     document.getElementById('raceFinal').style.display='none';
     if(raceChart){raceChart.data.labels=[];raceChart.data.datasets.forEach(d=>d.data=[]);raceChart.update();}
+    addRaceLog('system','[SYSTEM] Financial Risk Simulation reset');
   }
-  // politique de déplacement par agent
-  function policyMove(a){
-    const target={x:N-1,y:N-1};
-    const greedy=()=>{ // réduire la distance Manhattan
-      const opts=[];
-      if(a.x<target.x)opts.push([1,0]); if(a.x>target.x)opts.push([-1,0]);
-      if(a.y<target.y)opts.push([0,1]); if(a.y>target.y)opts.push([0,-1]);
-      return opts[(Math.random()*opts.length)|0]||[0,0];
+
+  function addRaceLog(type,msg){ addLog('race',type,msg); }
+
+  function moveAgent(a){
+    const greedy = () => {
+      if(!targets.length) return [0,0];
+      const tgt = targets[0];
+      const opts = [];
+      if(a.x<tgt.x)opts.push([1,0]); if(a.x>tgt.x)opts.push([-1,0]);
+      if(a.y<tgt.y)opts.push([0,1]); if(a.y>tgt.y)opts.push([0,-1]);
+      if(!opts.length) opts.push([0,0],[1,0],[-1,0],[0,1],[0,-1]);
+      return opts[(Math.random()*opts.length)|0];
     };
-    const rand=()=>{const m=[[1,0],[-1,0],[0,1],[0,-1]];return m[(Math.random()*4)|0];};
+    const rand = () => { const m=[[1,0],[-1,0],[0,1],[0,-1]]; return m[(Math.random()*4)|0]; };
+
     let expl;
-    if(a.name==='DQN'){expl=Math.max(0.05,0.9-a.ep*0.06);}       // forte au début, décroît vite
-    else if(a.name==='PPO'){expl=Math.max(0.08,0.45-a.ep*0.015);}// équilibré, progressif
-    else{expl=(a.ep<5)?(Math.random()<0.4?0.7:0.1):Math.max(0.05,0.3-a.ep*0.02);} // A2C instable tôt
-    const mv=Math.random()<expl?rand():greedy();
-    a.x=Math.max(0,Math.min(N-1,a.x+mv[0]));
-    a.y=Math.max(0,Math.min(N-1,a.y+mv[1]));
-    a.steps++; a.trail.push({x:a.x,y:a.y}); if(a.trail.length>40)a.trail.shift();
+    if(a.name==='DQN'){
+      expl = Math.max(0.05, a.eps - a.ep*0.05);
+      a.eps = HP.rEpsDQN;
+    } else {
+      expl = Math.max(0.05, 0.5 - a.ep*0.015);
+    }
+
+    const mv = Math.random()<expl ? rand() : greedy();
+    const nx = Math.max(0,Math.min(N-1, a.x+mv[0]));
+    const ny = Math.max(0,Math.min(N-1, a.y+mv[1]));
+
+    // Check obstacle collision
+    const hitObs = obstacles.some(o => o.x===nx && o.y===ny);
+    if(hitObs){
+      addRaceLog('alert',`[ALERT] ${a.name} hit Geopolitical Risk at (${nx},${ny}) → penalty`);
+      a.x = a.ox; a.y = a.oy; a.steps++;
+      return -10; // penalty
+    }
+
+    a.x = nx; a.y = ny;
+    a.trail.push({x:a.x,y:a.y}); if(a.trail.length>20)a.trail.shift();
+    a.steps++;
+
+    // Check target
+    const hitTgt = targets.findIndex(t => t.x===a.x && t.y===a.y);
+    if(hitTgt>=0){
+      targets.splice(hitTgt,1);
+      targets.push(mkTarget());
+      addRaceLog('epoch',`[EPOCH] ${a.name} reached High Profit Asset! Score++ at (${a.x},${a.y})`);
+      return 100;
+    }
+    return -1;
   }
+
   function tick(){
-    let allDone=true;
-    Object.values(agents).forEach(a=>{
-      if(a.done)return; allDone=false;
-      policyMove(a);
-      if((a.x===N-1&&a.y===N-1) || a.steps>120){
-        const reward=Math.max(0,120-a.steps);  // moins de pas = meilleure récompense
-        a.rewards.push(reward); a.sum+=reward; a.best=Math.max(a.best,reward); a.ep++;
-        resetAgent(a);
-        if(a.ep>=MAXEP)a.done=true;
+    stepCount++;
+    // Occasionally spawn new obstacle
+    if(stepCount % 15 === 0 && obstacles.length < 8){
+      obstacles.push(mkObstacle());
+      addRaceLog('info',`[INFO] New Geopolitical Risk spawned. Total: ${obstacles.length}`);
+    }
+
+    let allDone = true;
+    Object.values(agents).forEach(a => {
+      if(a.done) return; allDone = false;
+      const r = moveAgent(a);
+      if(a.steps > 150 || a.ep >= MAXEP){
+        const reward = Math.max(0, 150-a.steps) + (a.steps > 150 ? 0 : 10);
+        a.rewards.push(reward); a.sum += reward; a.best = Math.max(a.best,reward); a.ep++;
+        addRaceLog('train',`[TRAIN] ${a.name} ep=${a.ep} | avg=${(a.sum/a.rewards.length).toFixed(1)} | ε=${Math.max(0.05,HP.rEpsDQN-a.ep*0.05).toFixed(2)}`);
+        a.x=a.ox; a.y=a.oy; a.steps=0; a.trail=[];
+        if(a.ep>=MAXEP) a.done=true;
         pushChart();
       }
     });
-    drawAll(); updateStats();
-    if(allDone){running=false;showFinal();}
+
+    updateAgentCards();
+    drawGrid();
+    updateStats();
+    if(allDone){ running=false; showFinal(); }
   }
-  function drawGrid(a){
-    const{ctx,cv,cell}=a;ctx.clearRect(0,0,cv.width,cv.height);
-    ctx.strokeStyle='rgba(255,255,255,.05)';
-    for(let i=0;i<=N;i++){ctx.beginPath();ctx.moveTo(i*cell,0);ctx.lineTo(i*cell,cv.height);ctx.stroke();
-      ctx.beginPath();ctx.moveTo(0,i*cell);ctx.lineTo(cv.width,i*cell);ctx.stroke();}
-    // cible
-    ctx.fillStyle='rgba(251,191,36,.85)';
-    ctx.fillRect((N-1)*cell+3,(N-1)*cell+3,cell-6,cell-6);
-    // trail
-    a.trail.forEach((t,i)=>{ctx.fillStyle=a.color+Math.floor(20+i/a.trail.length*40).toString(16).padStart(2,'0');
-      ctx.fillRect(t.x*cell+cell*0.3,t.y*cell+cell*0.3,cell*0.4,cell*0.4);});
-    // agent
-    ctx.fillStyle=a.color;
-    ctx.beginPath();ctx.arc(a.x*cell+cell/2,a.y*cell+cell/2,cell/3,0,7);ctx.fill();
-  }
-  function drawAll(){Object.values(agents).forEach(drawGrid);}
-  function updateStats(){
-    const tb=document.querySelector('#raceStats tbody');tb.innerHTML='';
+
+  function drawGrid(){
+    ctx.clearRect(0,0,W,H);
+    // Grid lines
+    ctx.strokeStyle='rgba(0,0,0,.04)'; ctx.lineWidth=1;
+    for(let i=0;i<=N;i++){
+      ctx.beginPath();ctx.moveTo(i*CELL,0);ctx.lineTo(i*CELL,H);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(0,i*CELL);ctx.lineTo(W,i*CELL);ctx.stroke();
+    }
+    // Targets (green)
+    targets.forEach(t=>{
+      ctx.fillStyle='rgba(5,150,105,.15)';
+      ctx.fillRect(t.x*CELL,t.y*CELL,CELL,CELL);
+      ctx.fillStyle='#059669';
+      ctx.font=`bold ${(CELL*.5)|0}px sans-serif`;
+      ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText('$',t.x*CELL+CELL/2,t.y*CELL+CELL/2);
+    });
+    // Obstacles (red)
+    obstacles.forEach(o=>{
+      ctx.fillStyle='rgba(220,38,38,.12)';
+      ctx.fillRect(o.x*CELL,o.y*CELL,CELL,CELL);
+      ctx.fillStyle='#dc2626';
+      ctx.font=`bold ${(CELL*.45)|0}px sans-serif`;
+      ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText('⚠',o.x*CELL+CELL/2,o.y*CELL+CELL/2);
+    });
+    // Trails
     Object.values(agents).forEach(a=>{
-      const avg=a.rewards.length?(a.sum/a.rewards.length).toFixed(1):'—';
-      tb.innerHTML+=`<tr><td><b style="color:${a.color}">●</b> ${a.name}</td><td>${a.ep}</td>
-        <td>${avg}</td><td>${a.best}</td><td>${a.done?'✅ convergé':'⏳ en cours'}</td></tr>`;
+      a.trail.forEach((t,i)=>{
+        const alpha=(i/a.trail.length)*.25;
+        ctx.fillStyle=a.color+Math.floor(alpha*255).toString(16).padStart(2,'0');
+        ctx.fillRect(t.x*CELL+CELL*.2,t.y*CELL+CELL*.2,CELL*.6,CELL*.6);
+      });
+    });
+    // Agents
+    Object.values(agents).forEach(a=>{
+      if(a.done) return;
+      ctx.fillStyle=a.color;
+      ctx.beginPath(); ctx.arc(a.x*CELL+CELL/2,a.y*CELL+CELL/2,CELL*.35,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle='#fff'; ctx.font=`bold ${(CELL*.28)|0}px sans-serif`;
+      ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText(a.name[0],a.x*CELL+CELL/2,a.y*CELL+CELL/2);
     });
   }
+
+  function updateAgentCards(){
+    Object.entries(agents).forEach(([name,a])=>{
+      const avg = a.rewards.length?(a.sum/a.rewards.length).toFixed(1):'0';
+      document.getElementById(`rc${name}Score`).textContent = avg;
+      document.getElementById(`rc${name}Ep`).textContent = `Épisode ${a.ep}`;
+      document.getElementById(`rc${name}Status`).textContent = a.done?'✅ Convergé':'⏳ En cours...';
+    });
+  }
+
+  function updateStats(){
+    const tb=document.querySelector('#raceStats tbody'); tb.innerHTML='';
+    Object.values(agents).forEach(a=>{
+      const avg=a.rewards.length?(a.sum/a.rewards.length).toFixed(1):'—';
+      tb.innerHTML+=`<tr><td><b style="color:${a.color}">●</b> ${a.name}</td>
+        <td>${a.name==='DQN'?'Off-policy':'On-policy'}</td>
+        <td>${a.ep}</td><td>${avg}</td><td>${a.best}</td>
+        <td>${a.done?'✅ Convergé':'⏳ En cours'}</td></tr>`;
+    });
+  }
+
   function pushChart(){
     if(!raceChart)return;
     const maxEp=Math.max(...Object.values(agents).map(a=>a.rewards.length));
     raceChart.data.labels=Array.from({length:maxEp},(_,i)=>i+1);
     raceChart.data.datasets[0].data=agents.DQN.rewards;
     raceChart.data.datasets[1].data=agents.PPO.rewards;
-    raceChart.data.datasets[2].data=agents.A2C.rewards;
     raceChart.update('none');
   }
+
   function showFinal(){
-    const ranked=Object.values(agents).map(a=>({n:a.name,c:a.color,
-      avg:a.sum/a.rewards.length})).sort((x,y)=>y.avg-x.avg);
+    const ranked=Object.values(agents).map(a=>({n:a.name,c:a.color,avg:a.sum/(a.rewards.length||1)})).sort((x,y)=>y.avg-x.avg);
     document.getElementById('raceFinal').style.display='block';
-    document.getElementById('raceWinner').innerHTML=
-      `Classement par score moyen : `+ranked.map((r,i)=>
-        `<b style="color:${r.c}">${i+1}. ${r.n}</b> (${r.avg.toFixed(1)})`).join(' · ');
+    document.getElementById('raceWinner').innerHTML='Classement : '+ranked.map((r,i)=>`<b style="color:${r.c}">${i+1}. ${r.n}</b> (moy. ${r.avg.toFixed(1)})`).join(' · ');
+    addRaceLog('epoch',`[FINAL] Winner: ${ranked[0].n} | Score: ${ranked[0].avg.toFixed(1)}`);
   }
+
   function loop(ts){if(!running)return;if(!last)last=ts;acc+=ts-last;last=ts;
-    if(acc>=speeds[speedIdx]){tick();acc=0;}rafId=requestAnimationFrame(loop);}
-  document.getElementById('rcStart').onclick=()=>{if(running)return;
-    if(Object.values(agents).every(a=>a.done))resetAll();
-    running=true;last=0;rafId=requestAnimationFrame(loop);};
+    if(acc>=speeds[speedIdx]){tick();acc=0;}requestAnimationFrame(loop);}
+
+  document.getElementById('rcStart').onclick=()=>{
+    if(running)return;
+    if(Object.values(agents).every(a=>a.done)) resetAll();
+    running=true;last=0;GS.sims++;updateFooter();
+    requestAnimationFrame(loop);
+    addRaceLog('system','[SYSTEM] Financial Risk Simulation started');
+  };
   document.getElementById('rcReset').onclick=()=>{running=false;resetAll();};
   document.getElementById('rcSpeed').onclick=e=>{speedIdx=(speedIdx+1)%3;e.target.textContent='Vitesse '+speedLabels[speedIdx];};
+
+  // Sandbox race
+  ['rGamma','rEpsDQN','rEpsPPO'].forEach(id=>{
+    document.getElementById(id)?.addEventListener('input',e=>{
+      const val=parseFloat(e.target.value);
+      document.getElementById(id+'Val').textContent=val.toFixed(2);
+      if(id==='rGamma') HP.rGamma=val;
+      if(id==='rEpsDQN'){HP.rEpsDQN=val;if(agents.DQN)agents.DQN.eps=val;}
+      if(id==='rEpsPPO') HP.rEpsPPO=val;
+      addRaceLog('train',`[TRAIN] Hyperparameter ${id} updated → ${val.toFixed(2)}`);
+    });
+  });
+
   resetAll();
 })();
+
 function initRaceChart(){
   if(raceChart)return;
   const ctx=document.getElementById('raceChart').getContext('2d');
   raceChart=new Chart(ctx,{type:'line',data:{labels:[],datasets:[
-    {label:'DQN',data:[],borderColor:'#4f8ef7',backgroundColor:'transparent',tension:.3,pointRadius:0,borderWidth:2},
-    {label:'PPO',data:[],borderColor:'#a78bfa',backgroundColor:'transparent',tension:.3,pointRadius:0,borderWidth:2},
-    {label:'A2C',data:[],borderColor:'#34d399',backgroundColor:'transparent',tension:.3,pointRadius:0,borderWidth:2},
-  ]},options:{responsive:true,animation:false,
-    scales:{x:{title:{display:true,text:'Épisode',color:'#8b93a7'},ticks:{color:'#8b93a7'},grid:{color:'#2a3142'}},
-      y:{title:{display:true,text:'Récompense',color:'#8b93a7'},ticks:{color:'#8b93a7'},grid:{color:'#2a3142'}}},
-    plugins:{legend:{labels:{color:'#e6e9ef'}}}}});
+    {label:'DQN',data:[],borderColor:'#0284c7',backgroundColor:'transparent',tension:.3,pointRadius:0,borderWidth:2,borderDash:[]},
+    {label:'PPO',data:[],borderColor:'#d97706',backgroundColor:'transparent',tension:.3,pointRadius:0,borderWidth:2,borderDash:[4,2]},
+  ]},options:{responsive:true,maintainAspectRatio:false,animation:false,
+    scales:{x:{ticks:{color:'#64748b',font:{size:10}},grid:{color:'#e2e8f0'}},
+      y:{ticks:{color:'#64748b',font:{size:10}},grid:{color:'#e2e8f0'}}},
+    plugins:{legend:{labels:{color:'#0f172a',font:{size:11}}}}}});
 }
- 
+
 /* ====================================================================
    ONGLET 4 — PPO CLIPPING
    ==================================================================== */
-(function ppoModule(){
-  // Workflow 11 étapes
-  const steps=['Collecter des trajectoires','Calculer les récompenses','Estimer la valeur V(s) (critique)',
-    'Calculer l\'avantage Â = Q − V','Calculer le ratio r(θ)=π_new/π_old','Appliquer le clipping sur r(θ)',
-    'Objectif acteur L^CLIP','Loss critique (valeur)','Bonus d\'entropie','Rétropropagation (plusieurs epochs)',
+// Mini slides
+const ppoSlides = [
+  {title:'Pourquoi PPO ?',body:'REINFORCE et VPG souffrent de mises à jour brutales. Une grande mise à jour peut destabiliser toute la politique. PPO résout ce problème en limitant la taille du saut.'},
+  {title:'Le ratio r(θ)',body:'r(θ) = π_new(a|s) / π_old(a|s). Si r > 1, la nouvelle politique favorise davantage cette action. Si r < 1, elle la favorise moins. PPO borne ce ratio.'},
+  {title:'Le clipping',body:'L\'objectif PPO clip r(θ) dans [1−ε, 1+ε]. Typiquement ε=0.2. Cela empêche des mises à jour trop grandes même si l\'avantage Â est très élevé.'},
+  {title:'L\'avantage Â',body:'Â = Q(s,a) − V(s). Si Â > 0, l\'action était meilleure que prévu → augmenter sa probabilité. Si Â < 0, elle était moins bonne → la diminuer. PPO scale this update safely.'},
+  {title:'Architecture Actor-Critic',body:'PPO utilise deux réseaux : l\'Acteur qui produit π(a|s), et le Critique qui prédit V(s). L\'avantage A = r + γV(s\') − V(s) guide les mises à jour de l\'acteur.'},
+  {title:'On-policy learning',body:'PPO est on-policy : il ne peut apprendre que depuis les trajectoires de la politique courante. Après mise à jour, les anciennes trajectoires sont jetées. C\'est la différence avec DQN (off-policy).'},
+];
+let slideIdx = 0;
+function renderSlides(){
+  const s = ppoSlides[slideIdx];
+  document.getElementById('slideContent').innerHTML = `<h3 style="color:var(--violet);margin-bottom:8px">${s.title}</h3><p style="font-size:13px;line-height:1.7">${s.body}</p>`;
+  const dots = document.getElementById('slideDots'); dots.innerHTML='';
+  ppoSlides.forEach((_,i)=>{const d=document.createElement('div');d.className='slide-dot'+(i===slideIdx?' active':'');d.onclick=()=>{slideIdx=i;renderSlides();};dots.appendChild(d);});
+  document.getElementById('slidePrev').disabled = slideIdx===0;
+  document.getElementById('slideNext').disabled = slideIdx===ppoSlides.length-1;
+}
+document.getElementById('slidePrev').onclick=()=>{if(slideIdx>0){slideIdx--;renderSlides();}};
+document.getElementById('slideNext').onclick=()=>{if(slideIdx<ppoSlides.length-1){slideIdx++;renderSlides();}};
+renderSlides();
+
+// PPO steps
+(function(){
+  const steps=['Collecter des trajectoires','Calculer les récompenses G_t','Estimer V(s) (critique)',
+    'Calculer l\'avantage Â = Q − V','Calculer r(θ) = π_new/π_old','Appliquer le clipping',
+    'Objectif acteur L^CLIP','Loss critique (valeur)','Bonus d\'entropie','Rétroprop. (plusieurs epochs)',
     'Mettre à jour π_old ← π_new'];
-  const wrap=document.getElementById('ppoSteps');let cur=0;
+  const wrap=document.getElementById('ppoSteps'); let cur=0;
   steps.forEach((s,i)=>{const el=document.createElement('div');el.className='ppo-step';el.id='ps_'+i;
     el.innerHTML=`<div class="n">ÉTAPE ${i+1}</div>${s}`;wrap.appendChild(el);});
   function renderSteps(){steps.forEach((_,i)=>document.getElementById('ps_'+i).classList.toggle('on',i<cur));
@@ -1245,84 +1830,71 @@ function initRaceChart(){
   document.getElementById('ppoNext').onclick=()=>{if(cur<11)cur++;renderSteps();};
   document.getElementById('ppoReset').onclick=()=>{cur=0;renderSteps();};
   renderSteps();
- 
-  // Formule cliquable
-  const explain={
-    min:'Le minimum garantit qu\'on prend la borne la plus pessimiste : on ne profite jamais d\'une mise à jour trop optimiste.',
-    ratio:'r(θ)·Â : objectif non clippé. r(θ)=π_new(a|s)/π_old(a|s) mesure de combien la politique a changé.',
-    clip:'clip(r(θ),1−ε,1+ε)·Â : borne le ratio dans [1−ε, 1+ε]. Si la politique change trop, le gradient est coupé → pas de saut brutal.',
-  };
-  document.querySelectorAll('#ppoFormula .term').forEach(t=>t.onclick=()=>{
-    document.querySelectorAll('#ppoFormula .term').forEach(x=>x.classList.remove('sel'));
-    document.querySelectorAll(`#ppoFormula .term[data-k="${t.dataset.k}"]`).forEach(x=>x.classList.add('sel'));
-    document.getElementById('termText').textContent=explain[t.dataset.k];
-  });
 })();
- 
-// Visualisation du clipping (canvas natif)
+
+// PPO formula
+const explain={
+  min:'Le minimum garantit la borne pessimiste : on ne peut pas être trop optimiste.',
+  ratio:'r(θ)·Â : objectif non clippé. r(θ) = π_new/π_old mesure le changement de politique.',
+  clip:'clip(r(θ),1−ε,1+ε)·Â : borne le ratio pour éviter les mises à jour brutales.',
+};
+document.querySelectorAll('#ppoFormula .term').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('#ppoFormula .term').forEach(x=>x.classList.remove('sel'));
+  document.querySelectorAll(`#ppoFormula .term[data-k="${t.dataset.k}"]`).forEach(x=>x.classList.add('sel'));
+  document.getElementById('termText').textContent=explain[t.dataset.k];
+});
+
 function drawClip(){
-  const cv=document.getElementById('clipCv');if(!cv)return;const ctx=cv.getContext('2d');
+  const cv=document.getElementById('clipCv'); if(!cv)return;
+  const ctx=cv.getContext('2d');
   const W=cv.width,H=cv.height,pad=46;
   const eps=parseFloat(document.getElementById('epsClip').value);
   const A=parseFloat(document.getElementById('adv').value);
   ctx.clearRect(0,0,W,H);
-  // axes : X = r(θ) de 0 à 2 ; Y = objectif
   const rMin=0,rMax=2;
-  const yMin=Math.min(-2.6, (1+eps)*Math.min(A,0), A*0-3), yMax=Math.max(2.6,(1+eps)*Math.max(A,0)+0.5);
-  const X=r=>pad+( (r-rMin)/(rMax-rMin) )*(W-pad*1.4);
+  const yMin=Math.min(-2.5,A*(1+eps)-1),yMax=Math.max(2.5,A*(1+eps)+0.5);
+  const X=r=>pad+((r-rMin)/(rMax-rMin))*(W-pad*1.4);
   const Y=v=>H-pad-((v-yMin)/(yMax-yMin))*(H-pad*1.6);
-  // grille + axes
-  ctx.strokeStyle='#2a3142';ctx.lineWidth=1;
-  for(let r=0;r<=2;r+=0.5){ctx.beginPath();ctx.moveTo(X(r),pad/2);ctx.lineTo(X(r),H-pad);ctx.stroke();}
-  ctx.strokeStyle='#3a4255';ctx.beginPath();ctx.moveTo(pad,Y(0));ctx.lineTo(W-pad*0.4,Y(0));ctx.stroke();
-  // zone non clippée [1-eps,1+eps]
-  ctx.fillStyle='rgba(52,211,153,.10)';
-  ctx.fillRect(X(1-eps),pad/2,X(1+eps)-X(1-eps),H-pad-pad/2);
-  ctx.strokeStyle='rgba(52,211,153,.5)';ctx.setLineDash([4,4]);
+  ctx.fillStyle='#f1f5f9'; ctx.fillRect(X(1-eps),pad/2,X(1+eps)-X(1-eps),H-pad-pad/2);
+  ctx.strokeStyle='rgba(5,150,105,.5)'; ctx.setLineDash([4,4]);
   ctx.beginPath();ctx.moveTo(X(1-eps),pad/2);ctx.lineTo(X(1-eps),H-pad);ctx.stroke();
   ctx.beginPath();ctx.moveTo(X(1+eps),pad/2);ctx.lineTo(X(1+eps),H-pad);ctx.stroke();
   ctx.setLineDash([]);
-  // courbe non clippée r*A (gris)
-  ctx.strokeStyle='#5a6377';ctx.lineWidth=1.5;ctx.beginPath();
-  for(let r=rMin;r<=rMax;r+=0.01){const v=r*A;const x=X(r),y=Y(v);r===rMin?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+  ctx.strokeStyle='#cbd5e1'; ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(pad,Y(0));ctx.lineTo(W-pad*.4,Y(0));ctx.stroke();
+  for(let r=0;r<=2;r+=.5){ctx.beginPath();ctx.moveTo(X(r),H-pad);ctx.lineTo(X(r),H-pad+4);ctx.stroke();}
+  ctx.strokeStyle='#cbd5e1'; ctx.lineWidth=1.5;
+  ctx.beginPath();
+  for(let r=rMin;r<=rMax;r+=.01){const v=r*A;r===rMin?ctx.moveTo(X(r),Y(v)):ctx.lineTo(X(r),Y(v));}
   ctx.stroke();
-  // courbe L^CLIP (objectif PPO)
-  ctx.lineWidth=3;ctx.beginPath();
-  for(let r=rMin;r<=rMax;r+=0.005){
+  ctx.lineWidth=3;
+  ctx.beginPath();
+  for(let r=rMin;r<=rMax;r+=.005){
     const clipped=Math.max(1-eps,Math.min(1+eps,r))*A;
-    const v=Math.min(r*A,clipped);  // formule PPO (min)
-    const x=X(r),y=Y(v);r===rMin?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    const v=Math.min(r*A,clipped);
+    r===rMin?ctx.moveTo(X(r),Y(v)):ctx.lineTo(X(r),Y(v));
   }
-  ctx.strokeStyle=A>=0?'#34d399':'#f87171';ctx.stroke();
-  // marqueur r=1
-  ctx.fillStyle='#fbbf24';ctx.beginPath();ctx.arc(X(1),Y(A),4,0,7);ctx.fill();
-  // labels
-  ctx.fillStyle='#8b93a7';ctx.font='11px monospace';
-  ctx.fillText('r(θ)=0',X(0)-6,H-pad+16);ctx.fillText('1',X(1)-3,H-pad+16);ctx.fillText('2',X(2)-3,H-pad+16);
-  ctx.fillText('L^CLIP',W-pad*1.6,pad/2+4);
-  ctx.fillStyle='#5a6377';ctx.fillText('r·Â (non clippé)',pad+6,pad/2+4);
- 
+  ctx.strokeStyle=A>=0?'#059669':'#dc2626'; ctx.stroke();
+  ctx.fillStyle='#d97706'; ctx.beginPath(); ctx.arc(X(1),Y(A),5,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#64748b'; ctx.font='10px '+getComputedStyle(document.body).getPropertyValue('--mono');
+  ctx.textAlign='center';
+  ['0','1','2'].forEach((l,i)=>ctx.fillText(l,X(i),H-pad+14));
+  ctx.fillText('r(θ)',W/2,H-8); ctx.textAlign='left';
   document.getElementById('epsClipV').textContent=eps.toFixed(2);
   document.getElementById('advV').textContent=(A>=0?'+':'')+A.toFixed(1);
-  const txt=A>0
-    ? `Avantage positif : on veut augmenter la probabilité de l'action. Mais dès que r(θ) dépasse 1+${eps.toFixed(2)}, l'objectif est plafonné (plat) → la politique ne peut pas s'emballer.`
-    : A<0
-    ? `Avantage négatif : on veut diminuer la probabilité. L'objectif est plafonné en dessous de 1−${eps.toFixed(2)} → la mise à jour reste bornée même si l'action était mauvaise.`
-    : `Avantage ≈ 0 : l'action est neutre, l'objectif reste plat, peu de mise à jour.`;
+  const txt=A>0?`Avantage positif : r(θ) plafonné à ${(1+eps).toFixed(2)}.`:A<0?`Avantage négatif : borne basse à ${(1-eps).toFixed(2)}.`:`Avantage ≈ 0 : action neutre.`;
   document.getElementById('clipText').textContent=txt;
 }
-['epsClip','adv'].forEach(id=>document.getElementById(id).addEventListener('input',drawClip));
- 
+['epsClip','adv'].forEach(id=>document.getElementById(id)?.addEventListener('input',drawClip));
+
 /* ====================================================================
-   ONGLET 5 — REPLAY BUFFER & TARGET NETWORK
+   ONGLET 5 — REPLAY BUFFER
    ==================================================================== */
 (function replayModule(){
-  const CAP=24, GAMMA=0.95, COPY_EVERY=8;
-  let buffer=[], stepN=0, loss=null, auto=false, rafId=null, acc=0, last=0;
+  const CAP=24,GAMMA=0.95,COPY=8;
+  let buffer=[],stepN=0,auto=false,acc=0,last=0;
   const bufView=document.getElementById('bufView');
-  const boxes={env:'fbEnv',agent:'fbAgent',buf:'fbBuf',online:'fbOnline',target:'fbTarget',loss:'fbLoss'};
-  function flash(id){const el=document.getElementById(boxes[id]);el.classList.add('active');
-    setTimeout(()=>el.classList.remove('active'),350);}
+  function flash(id){const el=document.getElementById(id);el.classList.add('active');setTimeout(()=>el.classList.remove('active'),350);}
   function renderBuf(sampled){
     bufView.innerHTML='';
     buffer.forEach((t,i)=>{const c=document.createElement('div');c.className='buf-cell';
@@ -1331,111 +1903,404 @@ function drawClip(){
       c.textContent='r'+t.r;bufView.appendChild(c);});
   }
   function step(){
-    stepN++;
-    flash('env');flash('agent');
-    // nouvelle transition simulée
-    const r=(Math.random()*3-1)|0;  // récompense -1..1
-    buffer.push({r:r,isNew:true}); if(buffer.length>CAP)buffer.shift();
+    stepN++; GS.sims++; updateFooter();
+    flash('fbEnv'); flash('fbAgent');
+    const r=((Math.random()*3-1)|0);
+    buffer.push({r,isNew:true}); if(buffer.length>CAP)buffer.shift();
     buffer.forEach((t,i)=>t.isNew=(i===buffer.length-1));
-    setTimeout(()=>flash('buf'),120);
-    document.getElementById('fbBufN').textContent=buffer.length+' transitions';
+    setTimeout(()=>flash('fbBuf'),120);
+    document.getElementById('fbBufN').textContent=buffer.length+' trans.';
     document.getElementById('rbCount').textContent=buffer.length;
     document.getElementById('rbStepN').textContent=stepN;
-    // échantillonnage aléatoire d'un mini-batch
     let sampled=[];
     if(buffer.length>=4){
       const idx=[...buffer.keys()];
-      for(let k=0;k<4;k++){sampled.push(idx.splice((Math.random()*idx.length)|0,1)[0]);}
+      for(let k=0;k<4;k++)sampled.push(idx.splice((Math.random()*idx.length)|0,1)[0]);
     }
     renderBuf(sampled);
-    // calcul Q, y, loss (simulés mais cohérents)
     setTimeout(()=>{
-      flash('online');flash('target');
-      const q=(Math.random()*2-0.5);
-      const rSample=buffer[sampled[0]]?buffer[sampled[0]].r:0;
-      const y=rSample+GAMMA*(Math.random()*1.5);
-      loss=Math.pow(q-y,2);
-      document.getElementById('fbQ').textContent='Q(s,a)='+q.toFixed(2);
+      flash('fbOnline');flash('fbTarget');
+      const q=(Math.random()*2-.5);
+      const rS=buffer[sampled[0]]?buffer[sampled[0]].r:0;
+      const y=rS+GAMMA*(Math.random()*1.5);
+      const loss=Math.pow(q-y,2);
+      document.getElementById('fbQ').textContent='Q='+q.toFixed(2);
       document.getElementById('fbY').textContent='y='+y.toFixed(2);
-      setTimeout(()=>{flash('loss');
-        document.getElementById('fbL').textContent=loss.toFixed(3);
-        document.getElementById('rbLoss').textContent=loss.toFixed(3);},150);
+      setTimeout(()=>{flash('fbLoss');document.getElementById('fbL').textContent=loss.toFixed(3);document.getElementById('rbLoss').textContent=loss.toFixed(3);},150);
     },220);
-    // copie périodique online -> target
     const copyEl=document.getElementById('rbCopy');
-    if(stepN%COPY_EVERY===0){copyEl.textContent='⟳ Copie périodique : Online → Target (étape '+stepN+')';
-      document.getElementById('fbTarget').classList.add('active');
-      setTimeout(()=>document.getElementById('fbTarget').classList.remove('active'),700);}
-    else{copyEl.textContent='Prochaine copie Online → Target dans '+(COPY_EVERY-stepN%COPY_EVERY)+' pas.';}
+    if(stepN%COPY===0){copyEl.textContent='⟳ Copie périodique : Online → Target (étape '+stepN+')';}
+    else{copyEl.textContent='Prochaine copie dans '+(COPY-stepN%COPY)+' pas.';}
   }
-  function reset(){buffer=[];stepN=0;loss=null;auto=false;
-    document.getElementById('rbAuto').textContent='▶ Auto (continu)';
-    renderBuf();document.getElementById('fbBufN').textContent='0 transitions';
-    document.getElementById('rbCount').textContent='0';document.getElementById('rbStepN').textContent='0';
-    document.getElementById('rbLoss').textContent='—';document.getElementById('fbQ').textContent='Q(s,a)=—';
-    document.getElementById('fbY').textContent='y=—';document.getElementById('fbL').textContent='—';
+  function reset(){buffer=[];stepN=0;auto=false;document.getElementById('rbAuto').textContent='▶ Auto';
+    renderBuf();['fbBufN','rbCount','rbStepN'].forEach(id=>document.getElementById(id).textContent=id==='fbBufN'?'0 trans.':'0');
+    ['rbLoss','fbQ','fbY','fbL'].forEach(id=>document.getElementById(id).textContent='—');
     document.getElementById('rbCopy').textContent='';}
-  function loop(ts){if(!auto)return;if(!last)last=ts;acc+=ts-last;last=ts;
-    if(acc>=650){step();acc=0;}rafId=requestAnimationFrame(loop);}
+  function loop(ts){if(!auto)return;if(!last)last=ts;acc+=ts-last;last=ts;if(acc>=600){step();acc=0;}requestAnimationFrame(loop);}
   document.getElementById('rbStep').onclick=step;
-  document.getElementById('rbAuto').onclick=e=>{auto=!auto;
-    e.target.textContent=auto?'⏸ Stop auto':'▶ Auto (continu)';
-    if(auto){last=0;rafId=requestAnimationFrame(loop);}};
+  document.getElementById('rbAuto').onclick=e=>{auto=!auto;e.target.textContent=auto?'⏸ Stop':'▶ Auto';if(auto){last=0;requestAnimationFrame(loop);}};
   document.getElementById('rbReset').onclick=reset;
   reset();
 })();
- 
+
 /* ====================================================================
-   ONGLET 6 — COMPARATIF : radar + arbre de décision
+   ONGLET 6 — COMPARATIF
    ==================================================================== */
 let radar=null;
 function initRadar(){
   if(radar)return;
   const ctx=document.getElementById('radar').getContext('2d');
   radar=new Chart(ctx,{type:'radar',data:{
-    labels:['Stabilité','Sample efficiency','Actions continues','Simplicité','Performance'],
+    labels:['Stabilité','Sample efficiency','Continu','Simplicité','Performance'],
     datasets:[
-      {label:'DQN',data:[6,7,2,8,7],borderColor:'#4f8ef7',backgroundColor:'rgba(79,142,247,.18)',borderWidth:2},
-      {label:'PPO',data:[9,5,9,6,9],borderColor:'#a78bfa',backgroundColor:'rgba(167,139,250,.18)',borderWidth:2},
-      {label:'SAC',data:[9,9,10,4,9],borderColor:'#34d399',backgroundColor:'rgba(52,211,153,.18)',borderWidth:2},
-    ]},options:{responsive:true,
-      scales:{r:{min:0,max:10,angleLines:{color:'#2a3142'},grid:{color:'#2a3142'},
-        pointLabels:{color:'#e6e9ef',font:{size:11}},ticks:{display:false,backdropColor:'transparent'}}},
-      plugins:{legend:{labels:{color:'#e6e9ef'}}}}});
+      {label:'DQN',data:[6,7,2,8,7],borderColor:'#0284c7',backgroundColor:'rgba(2,132,199,.12)',borderWidth:2,pointBackgroundColor:'#0284c7'},
+      {label:'PPO',data:[9,5,9,6,9],borderColor:'#8b5cf6',backgroundColor:'rgba(139,92,246,.12)',borderWidth:2,borderDash:[],pointBackgroundColor:'#8b5cf6'},
+      {label:'SAC',data:[9,9,10,4,9],borderColor:'#059669',backgroundColor:'rgba(5,150,105,.12)',borderWidth:2,pointBackgroundColor:'#059669'},
+    ]},options:{responsive:true,maintainAspectRatio:false,
+      scales:{r:{min:0,max:10,angleLines:{color:'#e2e8f0'},grid:{color:'#e2e8f0'},
+        pointLabels:{color:'#0f172a',font:{size:11,family:'Sora'}},ticks:{display:false,backdropColor:'transparent'}}},
+      plugins:{legend:{labels:{color:'#0f172a',font:{size:11,family:'Sora'}}}}}});
 }
+
+// Timeline
+const tlData=[
+  {y:'2013',n:'DQN',k:'dqn',t:'DQN — 2013 (DeepMind)',d:'Premier agent Deep RL à surpasser le niveau humain sur Atari. Introduce le replay buffer et le target network.'},
+  {y:'2016',n:'A3C',k:'a3c',t:'A3C — 2016 (DeepMind)',d:'Workers asynchrones : plusieurs agents collectent des expériences en parallèle, plus besoin de replay buffer.'},
+  {y:'2017',n:'PPO',k:'ppo',t:'PPO — 2017 (OpenAI)',d:'Clipping du ratio politique pour des mises à jour stables. Standard de l\'industrie — utilisé en RLHF pour les LLM.'},
+  {y:'2018',n:'TD3',k:'td3',t:'TD3 — 2018 (Fujimoto et al.)',d:'Twin critics pour corriger la surestimation. Très stable pour le contrôle continu déterministe.'},
+  {y:'2018',n:'SAC',k:'sac',t:'SAC — 2018 (Haarnoja et al.)',d:'Maximise récompense + entropie. Off-policy, très efficace en exploration. Référence robotique.'},
+];
+(function(){
+  const tl=document.getElementById('timeline');
+  tlData.forEach(item=>{
+    const el=document.createElement('div'); el.className='tl-item'; el.dataset.k=item.k;
+    el.innerHTML=`<div class="tl-year">${item.y}</div><div class="tl-dot"></div><div class="tl-name">${item.n}</div>`;
+    el.onclick=()=>{
+      document.querySelectorAll('.tl-item').forEach(i=>i.classList.remove('tl-active'));
+      el.classList.add('tl-active');
+      const info=document.getElementById('tlInfo');
+      info.innerHTML=`<h3 style="color:var(--blue);margin-bottom:6px">${item.t}</h3><p>${item.d}</p>`;
+      info.className='tl-info show';
+    };
+    tl.appendChild(el);
+  });
+})();
+
+// Roadmap
+const rmData=[
+  {n:'DQN',cl:'r-blue',pr:'Problème résolu','imp':'Q-table trop grande → réseau approx.','lim':'Discret seulement.'},
+  {n:'REINFORCE',cl:'r-violet',pr:'Apprendre la politique directement','imp':'Gère le continu.','lim':'Forte variance.'},
+  {n:'Actor-Critic',cl:'r-green',pr:'Réduire la variance','imp':'Hybride acteur + critique.','lim':'Plus complexe.'},
+  {n:'PPO',cl:'r-violet',pr:'Mises à jour brutales','imp':'Clipping stable.','lim':'Beaucoup d\'épisodes.'},
+  {n:'DDPG',cl:'r-amber',pr:'Contrôle continu déterministe','imp':'Off-policy AC.','lim':'Sensible au bruit.'},
+  {n:'TD3',cl:'r-green',pr:'Surestimation Q-values','imp':'Twin critics.','lim':'Plus complexe.'},
+  {n:'SAC',cl:'r-red',pr:'Exploration insuffisante','imp':'Entropie automatique.','lim':'Plus avancé.'},
+];
+(function(){
+  const wrap=document.getElementById('roadmap');
+  rmData.forEach((r,i)=>{
+    const el=document.createElement('div');
+    el.className=`rm-item ${r.cl}`;
+    el.innerHTML=`<span class="nm">${r.n}</span><span class="ph"><b>Résout :</b> ${r.pr}. <span class="imp">+ ${r.imp}</span> <span class="lim">▸ ${r.lim}</span></span>`;
+    wrap.appendChild(el);
+  });
+})();
+
 // Arbre de décision
-(function treeModule(){
+(function(){
   const tree={
-    start:{q:'Quel est l\'espace d\'actions ?',
-      opts:[['Continu','cont'],['Discret','disc']]},
-    cont:{q:'Quelle est la priorité ?',
-      opts:[['Stabilité / simplicité','r_ppo'],['Efficacité d\'échantillonnage','r_sac'],['Contrôle précis déterministe','r_td3']]},
-    disc:{q:'L\'environnement est-il complexe (besoin de robustesse) ?',
-      opts:[['Simple / classique','r_dqn'],['Complexe / multi-objectifs','r_ppo']]},
+    start:{q:'Quel est l\'espace d\'actions ?',opts:[['Continu','cont'],['Discret','disc']]},
+    cont:{q:'Quelle priorité ?',opts:[['Stabilité / simplicité','r_ppo'],['Efficacité (sample)','r_sac'],['Contrôle déterministe précis','r_td3']]},
+    disc:{q:'Environnement complexe ?',opts:[['Simple / classique','r_dqn'],['Complexe / multi-objectifs','r_ppo']]},
   };
   const results={
-    r_dqn:['DQN','#4f8ef7','Actions discrètes, value-based. Replay buffer + target network. Idéal pour Atari et jeux discrets.'],
-    r_ppo:['PPO','#a78bfa','Policy-based / actor-critic avec clipping. Stable, robuste, polyvalent (discret ET continu).'],
-    r_sac:['SAC','#34d399','Actor-critic off-policy avec entropie. Très efficace en échantillons, exploration robuste.'],
-    r_td3:['TD3','#fbbf24','Actor-critic déterministe (amélioration de DDPG). Contrôle continu précis et stable.'],
+    r_dqn:['DQN','#0284c7','Value-based, off-policy. Replay buffer + target network. Actions discrètes.'],
+    r_ppo:['PPO','#8b5cf6','Policy-based / actor-critic avec clipping. Stable, polyvalent, on-policy.'],
+    r_sac:['SAC','#059669','Actor-critic off-policy avec entropie. Très efficace, exploration robuste.'],
+    r_td3:['TD3','#d97706','Actor-critic déterministe. Contrôle continu précis, off-policy.'],
   };
   const qEl=document.getElementById('treeQ'),optsEl=document.getElementById('treeOpts'),
     resEl=document.getElementById('treeRes'),restart=document.getElementById('treeRestart');
   function show(node){
     if(results[node]){
-      const r=results[node];resEl.className='tree-res show';
+      const r=results[node]; resEl.className='tree-res show';
       resEl.style.borderColor=r[1];
-      resEl.innerHTML=`<span class="tag" style="background:${r[1]}22;color:${r[1]}">Recommandation</span>
+      resEl.innerHTML=`<span class="tag" style="background:${r[1]}18;color:${r[1]};border-color:${r[1]}44">Recommandation</span>
         <h3 style="margin:8px 0 4px;color:${r[1]}">${r[0]}</h3><p>${r[2]}</p>`;
-      qEl.textContent='';optsEl.innerHTML='';restart.style.display='inline-block';return;
+      qEl.textContent=''; optsEl.innerHTML=''; restart.style.display='inline-block'; return;
     }
-    const n=tree[node];resEl.className='tree-res';qEl.textContent=n.q;optsEl.innerHTML='';
-    n.opts.forEach(o=>{const b=document.createElement('button');b.className='btn';b.textContent=o[0];
-      b.onclick=()=>show(o[1]);optsEl.appendChild(b);});
+    const n=tree[node]; resEl.className='tree-res'; qEl.textContent=n.q; optsEl.innerHTML='';
+    n.opts.forEach(o=>{const b=document.createElement('button');b.className='btn';b.textContent=o[0];b.onclick=()=>show(o[1]);optsEl.appendChild(b);});
   }
   restart.onclick=()=>{restart.style.display='none';show('start');};
   show('start');
 })();
+
+document.getElementById('exportBtn').onclick=()=>{
+  const w=window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8">
+  <title>DRL — Schémas</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:#0d0f14;color:#e6e9ef;font-family:'Segoe UI',sans-serif;padding:24px}
+    h2{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#4f8ef7;font-family:monospace;margin:24px 0 10px;display:flex;align-items:center;gap:8px}
+    h2::before{content:"";width:3px;height:14px;border-radius:3px;background:#4f8ef7;flex-shrink:0}
+    .card{background:#161a22;border:1px solid #2a3142;border-radius:12px;padding:16px;margin-bottom:16px}
+    .card p{font-size:11px;color:#8b93a7;margin-top:10px;line-height:1.6}
+    .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    svg{width:100%;height:auto;display:block}
+    h1{font-size:22px;font-weight:900;background:linear-gradient(135deg,#fff 30%,#4f8ef7 70%,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:4px}
+    .sub{font-size:11px;color:#8b93a7;font-family:monospace;margin-bottom:20px}
+    .footer{text-align:center;color:#6b7280;font-size:10px;font-family:monospace;margin-top:24px;padding-top:12px;border-top:1px solid #2a3142}
+    @media print{*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}@page{size:A4;margin:10mm}body{padding:12px}.card{break-inside:avoid}}
+  </style>
+  </head><body>
+  <h1>Deep Reinforcement Learning</h1>
+
+  <h2 class = "style="center">1 · Cycle de décision — MDP</h2>
+  <div class="card">
+    <svg viewBox="0 0 700 130">
+      <defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+      <rect x="20" y="40" width="130" height="50" rx="8" fill="#1c2230" stroke="#4f8ef7" stroke-width="1.5"/>
+      <text x="85" y="63" text-anchor="middle" font-size="13" font-weight="700" fill="#4f8ef7" font-family="sans-serif">Agent</text>
+      <text x="85" y="80" text-anchor="middle" font-size="10" fill="#8b93a7" font-family="sans-serif">π(a|s)</text>
+      <rect x="550" y="40" width="130" height="50" rx="8" fill="#1c2230" stroke="#34d399" stroke-width="1.5"/>
+      <text x="615" y="63" text-anchor="middle" font-size="13" font-weight="700" fill="#34d399" font-family="sans-serif">Environnement</text>
+      <text x="615" y="80" text-anchor="middle" font-size="10" fill="#8b93a7" font-family="sans-serif">s, r, done</text>
+      <path d="M150 55 Q350 10 550 55" fill="none" stroke="#4f8ef7" stroke-width="2" marker-end="url(#a)"/>
+      <rect x="295" y="6" width="110" height="22" rx="5" fill="#0d0f14" stroke="#4f8ef7" stroke-width="1"/>
+      <text x="350" y="21" text-anchor="middle" font-size="10" font-weight="700" fill="#4f8ef7" font-family="sans-serif">Action a</text>
+      <path d="M550 75 Q350 120 150 75" fill="none" stroke="#34d399" stroke-width="2" marker-end="url(#a)"/>
+      <rect x="270" y="100" width="160" height="22" rx="5" fill="#0d0f14" stroke="#34d399" stroke-width="1"/>
+      <text x="350" y="115" text-anchor="middle" font-size="10" font-weight="700" fill="#34d399" font-family="sans-serif">Récompense r · État s'</text>
+    </svg>
+    <p>L'agent observe <b style="color:#e6e9ef">s</b>, choisit une action <b style="color:#4f8ef7">a</b> selon π, reçoit <b style="color:#34d399">r</b> et le nouvel état <b style="color:#34d399">s'</b>. Ce cycle se répète : c'est le MDP ⟨S, A, P, R, γ⟩.</p>
+  </div>
+
+  <h2>2 · On-Policy vs Off-Policy</h2>
+  <div class="two">
+    <div class="card">
+      <svg viewBox="0 0 300 180">
+        <text x="150" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="#a78bfa" font-family="sans-serif">ON-POLICY — PPO, A2C</text>
+        <rect x="90" y="28" width="120" height="32" rx="6" fill="#1c2230" stroke="#a78bfa" stroke-width="1.5"/>
+        <text x="150" y="48" text-anchor="middle" font-size="11" font-weight="700" fill="#a78bfa" font-family="sans-serif">Politique π</text>
+        <line x1="150" y1="60" x2="150" y2="82" stroke="#a78bfa" stroke-width="2" marker-end="url(#a)"/>
+        <rect x="70" y="82" width="160" height="30" rx="6" fill="#1c2230" stroke="#a78bfa" stroke-width="1"/>
+        <text x="150" y="101" text-anchor="middle" font-size="10" fill="#e6e9ef" font-family="sans-serif">Trajectoires fraîches</text>
+        <line x1="150" y1="112" x2="150" y2="132" stroke="#a78bfa" stroke-width="2" marker-end="url(#a)"/>
+        <rect x="80" y="132" width="140" height="30" rx="6" fill="rgba(167,139,250,.15)" stroke="#a78bfa" stroke-width="1.5"/>
+        <text x="150" y="151" text-anchor="middle" font-size="11" font-weight="700" fill="#a78bfa" font-family="sans-serif">Mise à jour π</text>
+        <path d="M70 147 Q18 147 18 44 Q18 28 90 38" fill="none" stroke="#a78bfa" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#a)"/>
+        <text x="10" y="98" text-anchor="middle" font-size="8" fill="#a78bfa" font-family="sans-serif" transform="rotate(-90,10,98)">jetées</text>
+      </svg>
+      <p>Chaque update <b style="color:#e6e9ef">consomme</b> les données. Coûteux mais très stable.</p>
+    </div>
+    <div class="card">
+      <svg viewBox="0 0 300 180">
+        <text x="150" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="#4f8ef7" font-family="sans-serif">OFF-POLICY — DQN, SAC</text>
+        <rect x="90" y="28" width="120" height="32" rx="6" fill="#1c2230" stroke="#4f8ef7" stroke-width="1.5"/>
+        <text x="150" y="48" text-anchor="middle" font-size="11" font-weight="700" fill="#4f8ef7" font-family="sans-serif">Politique π</text>
+        <line x1="150" y1="60" x2="150" y2="82" stroke="#4f8ef7" stroke-width="2" marker-end="url(#a)"/>
+        <rect x="55" y="82" width="190" height="30" rx="6" fill="#1c2230" stroke="#fbbf24" stroke-width="1.5"/>
+        <text x="150" y="101" text-anchor="middle" font-size="10" fill="#fbbf24" font-family="sans-serif">🗄 Replay Buffer</text>
+        <line x1="150" y1="112" x2="150" y2="132" stroke="#fbbf24" stroke-width="2" marker-end="url(#a)"/>
+        <rect x="80" y="132" width="140" height="30" rx="6" fill="rgba(79,142,247,.15)" stroke="#4f8ef7" stroke-width="1.5"/>
+        <text x="150" y="151" text-anchor="middle" font-size="11" font-weight="700" fill="#4f8ef7" font-family="sans-serif">Mise à jour π</text>
+        <path d="M245 97 Q285 97 285 44 Q285 28 210 38" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#a)"/>
+        <text x="292" y="98" text-anchor="middle" font-size="8" fill="#fbbf24" font-family="sans-serif" transform="rotate(90,292,98)">réutilisées</text>
+      </svg>
+      <p>Le <b style="color:#fbbf24">replay buffer</b> stocke les transitions passées — plus efficace, réutilise les données.</p>
+    </div>
+  </div>
+
+  <h2>3 · Architecture DQN</h2>
+  <div class="card">
+    <svg viewBox="0 0 700 150">
+      <rect x="10" y="55" width="90" height="44" rx="7" fill="#1c2230" stroke="#34d399" stroke-width="1.5"/>
+      <text x="55" y="75" text-anchor="middle" font-size="11" font-weight="700" fill="#34d399" font-family="sans-serif">Env.</text>
+      <text x="55" y="90" text-anchor="middle" font-size="9" fill="#8b93a7" font-family="sans-serif">état s</text>
+      <line x1="100" y1="77" x2="128" y2="77" stroke="#8b93a7" stroke-width="1.5" marker-end="url(#a)"/>
+      <rect x="128" y="44" width="130" height="66" rx="7" fill="#1c2230" stroke="#4f8ef7" stroke-width="2"/>
+      <text x="193" y="70" text-anchor="middle" font-size="11" font-weight="700" fill="#4f8ef7" font-family="sans-serif">Online Q-Net</text>
+      <text x="193" y="85" text-anchor="middle" font-size="9" fill="#8b93a7" font-family="sans-serif">Q(s,a ; θ)</text>
+      <text x="193" y="100" text-anchor="middle" font-size="9" fill="#8b93a7" font-family="sans-serif">poids θ mis à jour</text>
+      <line x1="258" y1="77" x2="286" y2="77" stroke="#4f8ef7" stroke-width="1.5" marker-end="url(#a)"/>
+      <rect x="286" y="55" width="100" height="44" rx="7" fill="rgba(79,142,247,.12)" stroke="#4f8ef7" stroke-width="1"/>
+      <text x="336" y="75" text-anchor="middle" font-size="11" font-weight="700" fill="#4f8ef7" font-family="sans-serif">argmax</text>
+      <text x="336" y="90" text-anchor="middle" font-size="9" fill="#8b93a7" font-family="sans-serif">action a</text>
+      <line x1="386" y1="77" x2="414" y2="77" stroke="#fbbf24" stroke-width="1.5" marker-end="url(#a)"/>
+      <rect x="414" y="44" width="120" height="66" rx="7" fill="#1c2230" stroke="#fbbf24" stroke-width="2"/>
+      <text x="474" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="#fbbf24" font-family="sans-serif">Replay Buffer</text>
+      <text x="474" y="83" text-anchor="middle" font-size="9" fill="#8b93a7" font-family="sans-serif">FIFO · (s,a,r,s')</text>
+      <text x="474" y="98" text-anchor="middle" font-size="9" fill="#8b93a7" font-family="sans-serif">mini-batch aléatoire</text>
+      <line x1="534" y1="77" x2="562" y2="77" stroke="#f87171" stroke-width="1.5" marker-end="url(#a)"/>
+      <rect x="562" y="44" width="128" height="66" rx="7" fill="#1c2230" stroke="#f87171" stroke-width="2"/>
+      <text x="626" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="#f87171" font-family="sans-serif">Target Net</text>
+      <text x="626" y="83" text-anchor="middle" font-size="9" fill="#8b93a7" font-family="sans-serif">Q(s',a' ; θ⁻)</text>
+      <text x="626" y="98" text-anchor="middle" font-size="9" fill="#8b93a7" font-family="sans-serif">poids θ⁻ figés</text>
+      <path d="M193 110 Q193 138 626 110" fill="none" stroke="#f87171" stroke-width="1.5" stroke-dasharray="6 3" marker-end="url(#a)"/>
+      <text x="410" y="148" text-anchor="middle" font-size="9" fill="#f87171" font-family="sans-serif">copie θ⁻ ← θ tous les C pas</text>
+    </svg>
+    <p><b style="color:#4f8ef7">Online Net</b> choisit et s'entraîne · <b style="color:#fbbf24">Replay Buffer</b> casse la corrélation · <b style="color:#f87171">Target Net</b> figé = cibles stables · Loss = (Q(s,a) − y)²</p>
+  </div>
+
+  <h2>4 · Architecture Actor-Critic (PPO / A2C)</h2>
+  <div class="card">
+    <svg viewBox="0 0 700 170">
+      <rect x="20" y="65" width="90" height="44" rx="7" fill="#1c2230" stroke="#8b93a7" stroke-width="1.5"/>
+      <text x="65" y="85" text-anchor="middle" font-size="12" font-weight="700" fill="#e6e9ef" font-family="sans-serif">État s</text>
+      <text x="65" y="100" text-anchor="middle" font-size="9" fill="#8b93a7" font-family="sans-serif">observation</text>
+      <line x1="110" y1="80" x2="148" y2="60" stroke="#a78bfa" stroke-width="1.5" marker-end="url(#a)"/>
+      <line x1="110" y1="94" x2="148" y2="118" stroke="#34d399" stroke-width="1.5" marker-end="url(#a)"/>
+      <rect x="148" y="30" width="155" height="50" rx="7" fill="#1c2230" stroke="#a78bfa" stroke-width="2"/>
+      <text x="225" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="#a78bfa" font-family="sans-serif">🎭 Acteur</text>
+      <text x="225" y="70" text-anchor="middle" font-size="10" fill="#e6e9ef" font-family="sans-serif">π(a|s) — politique</text>
+      <rect x="148" y="96" width="155" height="50" rx="7" fill="#1c2230" stroke="#34d399" stroke-width="2"/>
+      <text x="225" y="120" text-anchor="middle" font-size="12" font-weight="700" fill="#34d399" font-family="sans-serif">📊 Critique</text>
+      <text x="225" y="136" text-anchor="middle" font-size="10" fill="#e6e9ef" font-family="sans-serif">V(s) — valeur scalaire</text>
+      <line x1="303" y1="55" x2="348" y2="88" stroke="#a78bfa" stroke-width="1.5" marker-end="url(#a)"/>
+      <line x1="303" y1="121" x2="348" y2="98" stroke="#34d399" stroke-width="1.5" marker-end="url(#a)"/>
+      <rect x="348" y="68" width="150" height="44" rx="7" fill="rgba(251,191,36,.12)" stroke="#fbbf24" stroke-width="2"/>
+      <text x="423" y="88" text-anchor="middle" font-size="12" font-weight="700" fill="#fbbf24" font-family="sans-serif">Avantage Â</text>
+      <text x="423" y="103" text-anchor="middle" font-size="10" fill="#e6e9ef" font-family="sans-serif">A = r + γV(s') − V(s)</text>
+      <line x1="498" y1="82" x2="536" y2="60" stroke="#fbbf24" stroke-width="1.5" marker-end="url(#a)"/>
+      <line x1="498" y1="98" x2="536" y2="120" stroke="#fbbf24" stroke-width="1.5" marker-end="url(#a)"/>
+      <rect x="536" y="30" width="155" height="50" rx="7" fill="rgba(167,139,250,.12)" stroke="#a78bfa" stroke-width="1.5"/>
+      <text x="613" y="54" text-anchor="middle" font-size="11" font-weight="700" fill="#a78bfa" font-family="sans-serif">Loss Acteur</text>
+      <text x="613" y="70" text-anchor="middle" font-size="9" fill="#e6e9ef" font-family="sans-serif">−min(r·Â, clip·Â)</text>
+      <rect x="536" y="96" width="155" height="50" rx="7" fill="rgba(52,211,153,.12)" stroke="#34d399" stroke-width="1.5"/>
+      <text x="613" y="120" text-anchor="middle" font-size="11" font-weight="700" fill="#34d399" font-family="sans-serif">Loss Critique</text>
+      <text x="613" y="136" text-anchor="middle" font-size="9" fill="#e6e9ef" font-family="sans-serif">(r + γV(s') − V(s))²</text>
+    </svg>
+    <p><b style="color:#a78bfa">Acteur</b> = choisit l'action · <b style="color:#34d399">Critique</b> = évalue l'état · <b style="color:#fbbf24">Â positif</b> → renforcer l'action · <b style="color:#fbbf24">Â négatif</b> → la pénaliser.</p>
+  </div>
+
+  <h2>5 · PPO — Mécanisme de Clipping</h2>
+  <div class="card">
+    <svg viewBox="0 0 700 140">
+      <rect x="10" y="30" width="110" height="34" rx="6" fill="#1c2230" stroke="#8b93a7" stroke-width="1.5"/>
+      <text x="65" y="51" text-anchor="middle" font-size="10" font-weight="700" fill="#e6e9ef" font-family="sans-serif">π_old(a|s)</text>
+      <rect x="10" y="76" width="110" height="34" rx="6" fill="#1c2230" stroke="#a78bfa" stroke-width="1.5"/>
+      <text x="65" y="97" text-anchor="middle" font-size="10" font-weight="700" fill="#a78bfa" font-family="sans-serif">π_new(a|s)</text>
+      <line x1="120" y1="47" x2="158" y2="70" stroke="#8b93a7" stroke-width="1.5" marker-end="url(#a)"/>
+      <line x1="120" y1="93" x2="158" y2="76" stroke="#a78bfa" stroke-width="1.5" marker-end="url(#a)"/>
+      <rect x="158" y="52" width="140" height="36" rx="6" fill="#1c2230" stroke="#fbbf24" stroke-width="2"/>
+      <text x="228" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="#fbbf24" font-family="sans-serif">r(θ) = π_new / π_old</text>
+      <text x="228" y="82" text-anchor="middle" font-size="9" fill="#8b93a7" font-family="sans-serif">ratio de changement</text>
+      <line x1="298" y1="63" x2="340" y2="44" stroke="#fbbf24" stroke-width="1.5" marker-end="url(#a)"/>
+      <line x1="298" y1="74" x2="340" y2="96" stroke="#fbbf24" stroke-width="1.5" marker-end="url(#a)"/>
+      <rect x="340" y="20" width="155" height="36" rx="6" fill="rgba(248,113,113,.12)" stroke="#f87171" stroke-width="1.5"/>
+      <text x="417" y="36" text-anchor="middle" font-size="10" font-weight="700" fill="#f87171" font-family="sans-serif">r(θ) · Â</text>
+      <text x="417" y="50" text-anchor="middle" font-size="9" fill="#8b93a7" font-family="sans-serif">non borné — risqué</text>
+      <rect x="340" y="82" width="155" height="36" rx="6" fill="rgba(52,211,153,.12)" stroke="#34d399" stroke-width="1.5"/>
+      <text x="417" y="98" text-anchor="middle" font-size="10" font-weight="700" fill="#34d399" font-family="sans-serif">clip(r, 1−ε, 1+ε) · Â</text>
+      <text x="417" y="112" text-anchor="middle" font-size="9" fill="#8b93a7" font-family="sans-serif">borné dans [0.8 — 1.2]</text>
+      <line x1="495" y1="38" x2="536" y2="62" stroke="#f87171" stroke-width="1.5" marker-end="url(#a)"/>
+      <line x1="495" y1="100" x2="536" y2="78" stroke="#34d399" stroke-width="1.5" marker-end="url(#a)"/>
+      <rect x="536" y="50" width="155" height="40" rx="6" fill="rgba(79,142,247,.15)" stroke="#4f8ef7" stroke-width="2"/>
+      <text x="613" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="#4f8ef7" font-family="sans-serif">min → L^CLIP</text>
+      <text x="613" y="82" text-anchor="middle" font-size="9" fill="#e6e9ef" font-family="sans-serif">objectif final PPO</text>
+    </svg>
+    <p>PPO prend le <b style="color:#4f8ef7">minimum</b> entre la mise à jour brute et la version clippée — la politique ne peut jamais trop s'éloigner en un seul pas. ε = 0.2 par défaut.</p>
+  </div>
+
+  <h2>6 · Arbre de décision — Quel algo choisir ?</h2>
+  <div class="card">
+    <svg viewBox="0 0 700 200">
+      <rect x="270" y="8" width="160" height="36" rx="9" fill="rgba(79,142,247,.15)" stroke="#4f8ef7" stroke-width="2"/>
+      <text x="350" y="24" text-anchor="middle" font-size="12" font-weight="700" fill="#4f8ef7" font-family="sans-serif">Espace d'actions ?</text>
+      <text x="350" y="38" text-anchor="middle" font-size="9" fill="#8b93a7" font-family="sans-serif">premier critère de choix</text>
+      <line x1="300" y1="44" x2="140" y2="80" stroke="#4f8ef7" stroke-width="1.5" marker-end="url(#a)"/>
+      <text x="190" y="68" text-anchor="middle" font-size="10" fill="#e6e9ef" font-family="sans-serif">Discret</text>
+      <line x1="400" y1="44" x2="560" y2="80" stroke="#4f8ef7" stroke-width="1.5" marker-end="url(#a)"/>
+      <text x="510" y="68" text-anchor="middle" font-size="10" fill="#e6e9ef" font-family="sans-serif">Continu</text>
+      <rect x="60" y="80" width="160" height="40" rx="7" fill="#1c2230" stroke="#4f8ef7" stroke-width="2"/>
+      <text x="140" y="98" text-anchor="middle" font-size="13" font-weight="700" fill="#4f8ef7" font-family="sans-serif">DQN</text>
+      <text x="140" y="112" text-anchor="middle" font-size="9" fill="#8b93a7" font-family="sans-serif">Atari · jeux · discret</text>
+      <rect x="460" y="80" width="180" height="40" rx="7" fill="rgba(167,139,250,.12)" stroke="#a78bfa" stroke-width="1.5"/>
+      <text x="550" y="98" text-anchor="middle" font-size="11" font-weight="700" fill="#a78bfa" font-family="sans-serif">Priorité ?</text>
+      <text x="550" y="112" text-anchor="middle" font-size="9" fill="#8b93a7" font-family="sans-serif">stabilité · efficacité · précision</text>
+      <line x1="500" y1="120" x2="370" y2="155" stroke="#a78bfa" stroke-width="1.5" marker-end="url(#a)"/>
+      <text x="415" y="144" text-anchor="middle" font-size="9" fill="#e6e9ef" font-family="sans-serif">stabilité</text>
+      <line x1="550" y1="120" x2="550" y2="155" stroke="#34d399" stroke-width="1.5" marker-end="url(#a)"/>
+      <text x="568" y="144" text-anchor="middle" font-size="9" fill="#e6e9ef" font-family="sans-serif">efficacité</text>
+      <line x1="600" y1="120" x2="660" y2="155" stroke="#fbbf24" stroke-width="1.5" marker-end="url(#a)"/>
+      <text x="648" y="144" text-anchor="middle" font-size="9" fill="#e6e9ef" font-family="sans-serif">précision</text>
+      <rect x="310" y="155" width="120" height="38" rx="7" fill="#1c2230" stroke="#a78bfa" stroke-width="2"/>
+      <text x="370" y="173" text-anchor="middle" font-size="12" font-weight="700" fill="#a78bfa" font-family="sans-serif">PPO</text>
+      <text x="370" y="187" text-anchor="middle" font-size="9" fill="#8b93a7" font-family="sans-serif">RLHF · robotique</text>
+      <rect x="490" y="155" width="120" height="38" rx="7" fill="#1c2230" stroke="#34d399" stroke-width="2"/>
+      <text x="550" y="173" text-anchor="middle" font-size="12" font-weight="700" fill="#34d399" font-family="sans-serif">SAC</text>
+      <text x="550" y="187" text-anchor="middle" font-size="9" fill="#8b93a7" font-family="sans-serif">exploration · sample eff.</text>
+      <rect x="620" y="155" width="70" height="38" rx="7" fill="#1c2230" stroke="#fbbf24" stroke-width="2"/>
+      <text x="655" y="173" text-anchor="middle" font-size="12" font-weight="700" fill="#fbbf24" font-family="sans-serif">TD3</text>
+      <text x="655" y="187" text-anchor="middle" font-size="9" fill="#8b93a7" font-family="sans-serif">déterministe</text>
+    </svg>
+    <p><b style="color:#4f8ef7">DQN</b> pour le discret · <b style="color:#a78bfa">PPO</b> pour la stabilité continu · <b style="color:#34d399">SAC</b> pour l'efficacité · <b style="color:#fbbf24">TD3</b> pour le contrôle déterministe précis.</p>
+  </div>
+
+  <script>window.onload=()=>{window.print();window.onafterprint=()=>window.close();}<\/script>
+  </body></html>`);
+  w.document.close();
+};
+
+/* ====================================================================
+   QUIZ
+   ==================================================================== */
+const quizQ=[
+  {q:"Quel est le rôle du Replay Buffer dans DQN ?",
+    opts:["Stocker la politique actuelle","Casser la corrélation temporelle","Accélérer l'inférence","Remplacer le target network"],
+    c:1,expl:"Le replay buffer stocke (s,a,r,s') et tire un mini-batch aléatoire pour casser la corrélation temporelle."},
+  {q:"Pourquoi PPO utilise-t-il le clipping du ratio r(θ) ?",
+    opts:["Accélérer la convergence","Gérer les actions continues","Éviter les mises à jour trop brutales","Remplacer le replay buffer"],
+    c:2,expl:"Le clipping borne r(θ) dans [1−ε,1+ε], empêchant la politique de trop s'éloigner en une seule mise à jour."},
+  {q:"DQN est-il on-policy ou off-policy ?",
+    opts:["On-policy","Off-policy","Les deux selon le mode","Ni l'un ni l'autre"],
+    c:1,expl:"DQN est off-policy : il apprend depuis un replay buffer contenant d'anciennes expériences."},
+  {q:"Quelle formule décrit le retour cumulé actualisé ?",
+    opts:["Gₜ = rₜ + rₜ₊₁","Gₜ = rₜ · γ","Gₜ = Σ γᵏ · rₜ₊ₖ","Gₜ = max(rₜ, γ)"],
+    c:2,expl:"Gₜ = rₜ + γrₜ₊₁ + γ²rₜ₊₂ + … Le facteur γ assure convergence et pondère les récompenses futures."},
+  {q:"Qu'est-ce que l'avantage A(s,a) en Actor-Critic ?",
+    opts:["r + γV(s')", "Q(s,a) − V(s)","π(a|s) / π_old(a|s)","max Q(s,a)"],
+    c:1,expl:"A(s,a) = Q(s,a) − V(s) = r + γV(s') − V(s). Il mesure si l'action était meilleure ou pire que prévu."},
+  {q:"Quelle différence entre PPO et REINFORCE ?",
+    opts:["PPO utilise un réseau, REINFORCE non","PPO clip le ratio pour des mises à jour stables","PPO est off-policy, REINFORCE on-policy","REINFORCE utilise un replay buffer"],
+    c:1,expl:"PPO ajoute le clipping du ratio π_new/π_old pour éviter les mises à jour trop larges, contrairement à REINFORCE."},
+];
+let QS={q:0,score:0,answered:false};
+function renderQuiz(){
+  const content=document.getElementById('quizContent');
+  if(QS.q>=quizQ.length){
+    const pct=Math.round(QS.score/quizQ.length*100);
+    content.innerHTML=`<div class="quiz-score"><div class="big">${QS.score}/${quizQ.length}</div>
+      <div style="font-size:18px;margin:10px 0;color:var(--text)">${pct>=80?'🎉 Excellent !':pct>=60?'👍 Bien !':'📚 À réviser'}</div>
+      <p>${pct>=80?'Maîtrise des fondamentaux DRL !':'Retournez au cours pour consolider les bases.'}</p>
+      <button class="btn primary" style="margin-top:18px" onclick="QS={q:0,score:0,answered:false};renderQuiz()">↺ Recommencer</button></div>`;
+    return;
+  }
+  const qd=quizQ[QS.q];
+  content.innerHTML=`<div class="quiz-num">Question ${QS.q+1} / ${quizQ.length}</div>
+    <div class="quiz-q">${qd.q}</div>
+    ${qd.opts.map((o,i)=>`<button class="quiz-opt" id="qo${i}" onclick="ansQ(${i})">${o}</button>`).join('')}
+    <div class="quiz-expl" id="qExpl">${qd.expl}</div>
+    <div style="margin-top:14px;text-align:right">
+      <button class="btn" id="qnxt" style="display:none" onclick="QS.q++;QS.answered=false;renderQuiz()">Suivant →</button>
+    </div>`;
+}
+window.ansQ=function(i){
+  if(QS.answered)return; QS.answered=true;
+  const qd=quizQ[QS.q];
+  document.querySelectorAll('.quiz-opt').forEach((btn,idx)=>{btn.disabled=true;
+    if(idx===qd.c)btn.classList.add('correct');else if(idx===i&&i!==qd.c)btn.classList.add('wrong');});
+  if(i===qd.c)QS.score++;
+  document.getElementById('qExpl').classList.add('show');
+  document.getElementById('qnxt').style.display='inline-block';
+};
+document.getElementById('quizToggle').onclick=()=>{QS={q:0,score:0,answered:false};renderQuiz();document.getElementById('quizOverlay').classList.add('show');};
+document.getElementById('quizClose').onclick=()=>document.getElementById('quizOverlay').classList.remove('show');
+
+/* Init */
+updateFooter();
 </script>
 </body>
 </html>
